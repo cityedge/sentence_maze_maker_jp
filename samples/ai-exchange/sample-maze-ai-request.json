@@ -1,0 +1,128 @@
+{
+  "documentType": "maze-ai-request",
+  "formatVersion": "1.0.0-draft.2",
+  "projectId": "maze_sample_002",
+  "mazeRevision": 1,
+  "requestId": "req_sample_001",
+  "createdAt": "2026-07-23T12:30:00Z",
+  "contractHash": "sha256:b8a21cc99aca49f2af1d2418e7e36da6f8c1d0eff51bdbaa6962d49dfd669858",
+  "contract": {
+    "creativeRequest": {
+      "requestText": "小学校高学年でも読みやすい日本語で、森の中で不思議な扉を見つけた子どもの短い冒険を書く。正解ルートは明るい結末にする。",
+      "contentRestrictions": [
+        "暴力的すぎる表現を使わない",
+        "下品な表現を使わない",
+        "実在人物をからかわない"
+      ]
+    },
+    "writingRules": {
+      "ruleSetVersion": "1.0.0-draft.1",
+      "textPolicy": {
+        "language": "ja",
+        "normalization": "NFC",
+        "countUnit": "unicode_code_point",
+        "forbidLineBreaks": true,
+        "forbidTabs": true,
+        "forbidSpaces": true,
+        "forbidEmoji": true,
+        "terminalPunctuationMarks": [
+          "。",
+          "！",
+          "？",
+          "!",
+          "?"
+        ]
+      },
+      "endingPolicy": {
+        "main": {
+          "completion": "complete",
+          "terminalPunctuation": "natural"
+        },
+        "wrong": {
+          "completion": "fragment_or_complete",
+          "terminalPunctuation": "prefer_omit"
+        },
+        "filler": {
+          "completion": "fragment_or_complete",
+          "terminalPunctuation": "prefer_omit"
+        }
+      },
+      "titlePolicy": {
+        "required": true,
+        "minLength": 2,
+        "maxLength": 40,
+        "forbidLineBreaks": true,
+        "terminalPunctuation": "prefer_omit"
+      },
+      "semanticGuidance": {
+        "mainRoute": "M区間を順に連結した全文を、最初から最後まで自然に読める一つの日本語文章として完結させる。",
+        "wrongRoutes": "各W区間は、対応する分岐元M区間の末尾から文法的に自然につなぎ、正解とは異なる方向へ短く逸らす。特定の笑いや不条理を必須にしない。",
+        "fillers": "各F区間は作品と同じ世界観に属する独立した句または短文とし、M・Wや他のFと意味を接続しない。",
+        "decorations": "各K区間には、作品の題材に合う漢字一文字を入れる。"
+      }
+    },
+    "slots": {
+      "main": [
+        {
+          "id": "M01",
+          "requiredLength": 14
+        },
+        {
+          "id": "M02",
+          "requiredLength": 13
+        },
+        {
+          "id": "M03",
+          "requiredLength": 13
+        },
+        {
+          "id": "M04",
+          "requiredLength": 11
+        }
+      ],
+      "branches": [
+        {
+          "id": "B01",
+          "afterMainId": "M01",
+          "wrongSegment": {
+            "id": "W01",
+            "requiredLength": 14
+          }
+        },
+        {
+          "id": "B02",
+          "afterMainId": "M02",
+          "wrongSegment": {
+            "id": "W02",
+            "requiredLength": 14
+          }
+        },
+        {
+          "id": "B03",
+          "afterMainId": "M03",
+          "wrongSegment": {
+            "id": "W03",
+            "requiredLength": 12
+          }
+        }
+      ],
+      "fillers": [
+        {
+          "id": "F01",
+          "requiredLength": 11
+        },
+        {
+          "id": "F02",
+          "requiredLength": 12
+        }
+      ],
+      "decorations": [
+        {
+          "id": "K01",
+          "kind": "single_kanji",
+          "requiredLength": 1
+        }
+      ]
+    }
+  }
+}

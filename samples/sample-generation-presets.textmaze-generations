@@ -1,0 +1,34 @@
+{
+  "documentType": "text-maze-generation-presets",
+  "formatVersion": "1.0.0",
+  "presets": {
+    "正方形・高密度": {
+      "width": 24,
+      "height": 24,
+      "mainTarget": 260,
+      "branchCount": 7,
+      "branchMin": 18,
+      "branchMax": 45,
+      "targetDensity": 94,
+      "irregularity": 110,
+      "fillUnused": true,
+      "fillerMin": 4,
+      "fillerMax": 36,
+      "qualityAttempts": 160
+    },
+    "横長・残余を残す": {
+      "width": 28,
+      "height": 20,
+      "mainTarget": 250,
+      "branchCount": 7,
+      "branchMin": 16,
+      "branchMax": 42,
+      "targetDensity": 82,
+      "irregularity": 100,
+      "fillUnused": false,
+      "fillerMin": 6,
+      "fillerMax": 36,
+      "qualityAttempts": 120
+    }
+  }
+}

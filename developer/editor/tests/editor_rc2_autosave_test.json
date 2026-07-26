@@ -1,0 +1,5 @@
+{
+  "deleteCancelsPending": true,
+  "requestSwitchFlushesOldDraft": true,
+  "oldDraftExists": true
+}

@@ -1,0 +1,29 @@
+{
+  "version": "1.0.0-rc.1",
+  "appBase": "1.0.0-beta.3",
+  "appLogicChanges": false,
+  "changedAppLines": [
+    "header version label",
+    "footer version label",
+    "APP_VERSION constant"
+  ],
+  "checks": {
+    "javascriptSyntax": "pass",
+    "duplicateHtmlIds": "pass (116 unique IDs)",
+    "browserSmoke": "pass",
+    "initialPreset": "compactSquare",
+    "initialIrregularity": 100,
+    "mazeGeneration": "pass",
+    "generatedProjectValidation": "pass",
+    "createdWithAppVersion": "1.0.0-rc.1",
+    "canvasRendering": "pass (641x641 in smoke test)",
+    "pageErrors": 0,
+    "consoleErrors": 0,
+    "pythonCompile": "pass",
+    "jsonParsing": "pass",
+    "sampleSchemaValidation": "pass (project, textmaze, AI request, AI result)",
+    "manifestVerification": "pass",
+    "gptKnowledgeByteIdentity": "pass",
+    "gptInstructionsChange": "Version line only"
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "version": "1.0.0",
+  "repositoryName": "sentense_maze_maker_jp",
+  "checks": {
+    "browserTitleText": true,
+    "visibleTitleText": true,
+    "appVersion": true,
+    "rcVersionAbsentFromRuntime": true,
+    "duplicateHtmlIds": {
+      "pass": true,
+      "count": 116,
+      "duplicates": []
+    },
+    "javascriptSyntax": {
+      "pass": true,
+      "stderr": ""
+    },
+    "pythonCompile": [
+      {
+        "file": "maze_data_validator.py",
+        "pass": true,
+        "stderr": ""
+      },
+      {
+        "file": "run_maze_validator.py",
+        "pass": true,
+        "stderr": ""
+      }
+    ],
+    "gptKnowledgeIdentity": [
+      {
+        "file": "MAZE_AI_WRITING_RULES.md",
+        "identicalToRc1": true,
+        "sha256": "34d89aca0649a3f2bea0775bb0dddd53b7008ecec209daa4a33aa76cc7a41944"
+      },
+      {
+        "file": "maze-ai-request.schema.json",
+        "identicalToRc1": true,
+        "sha256": "97ecf44944934f6bc462f74ec179776de508dbb18c41ecd6ea2a927d07b4209c"
+      },
+      {
+        "file": "maze-ai-result.schema.json",
+        "identicalToRc1": true,
+        "sha256": "eaafc625d56a0330d694aab8a369c8ecde2e2a98a9cd219220001df6d2d58dee"
+      },
+      {
+        "file": "maze_data_validator.py",
+        "identicalToRc1": true,
+        "sha256": "74598fff2bb5b433cc8569c23d4e778f41de2d80d09b1614e40c95da63dea8da"
+      },
+      {
+        "file": "run_maze_validator.py",
+        "identicalToRc1": true,
+        "sha256": "5e69ab981e5fe308defb3a382a4b4951b545a437a835011cd830fcef08914579"
+      }
+    ],
+    "browserSmoke": {
+      "pass": true,
+      "title": "文章迷路メーカー v1.0.0",
+      "h1": "文章迷路メーカー v1.0.0",
+      "initialPreset": "compactSquare",
+      "initialIrregularity": "100",
+      "generated": {
+        "appVersion": "1.0.0",
+        "valid": true,
+        "errors": [],
+        "canvas": [
+          641,
+          641
+        ],
+        "projectId": "maze-ms0g0zxa-oe8mj"
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    "repositoryNameDocumented": true,
+    "licenseExact": true,
+    "noPycache": true,
+    "gptSetupPresent": true,
+    "sampleSchemaValidation": [
+      {
+        "sample": "sample-maze-project.json",
+        "schema": "maze-project.schema.json",
+        "pass": true,
+        "errors": []
+      },
+      {
+        "sample": "sample.textmaze",
+        "schema": "text-maze-data.schema.json",
+        "pass": true,
+        "errors": []
+      },
+      {
+        "sample": "ai-exchange/sample-maze-ai-request.json",
+        "schema": "maze-ai-request.schema.json",
+        "pass": true,
+        "errors": []
+      },
+      {
+        "sample": "ai-exchange/sample-maze-ai-result.json",
+        "schema": "maze-ai-result.schema.json",
+        "pass": true,
+        "errors": []
+      }
+    ],
+    "manifestVerification": {
+      "pass": true,
+      "entriesBeforeFinalReportUpdate": 39,
+      "errors": []
+    },
+    "releaseArtifacts": {
+      "repositoryArchive": "sentense_maze_maker_jp-v1.0.0.zip",
+      "standaloneHtml": "文章迷路メーカー-v1.0.0.html",
+      "gptArchive": "maze-ai-writer-gpt-v1.0.0.zip",
+      "documentationArchive": "文章迷路メーカー-v1.0.0-ドキュメント.zip"
+    }
+  },
+  "overall": "pass"
+}

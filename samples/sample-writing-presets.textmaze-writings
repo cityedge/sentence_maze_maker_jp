@@ -1,0 +1,20 @@
+{
+  "documentType": "text-maze-writing-presets",
+  "formatVersion": "1.0.0",
+  "presets": {
+    "やさしい不思議話": {
+      "requestText": "日常の中で小さな不思議に出会う、穏やかで読みやすい物語。最後は安心できる余韻で終える。",
+      "contentRestrictions": [
+        "暴力的・残酷な表現を使わない",
+        "差別的な表現を使わない"
+      ]
+    },
+    "架空ニュース": {
+      "requestText": "架空の町で起きた奇妙な出来事を、短いニュース記事のような文体で描く。",
+      "contentRestrictions": [
+        "実在の人物・団体・事件を題材にしない",
+        "犯罪手口を具体的に説明しない"
+      ]
+    }
+  }
+}

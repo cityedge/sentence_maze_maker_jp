@@ -1,0 +1,13 @@
+{
+  "request": {
+    "valid": true,
+    "errors": [],
+    "warnings": []
+  },
+  "result": {
+    "valid": true,
+    "errors": [],
+    "warnings": [],
+    "repairTargets": []
+  }
+}

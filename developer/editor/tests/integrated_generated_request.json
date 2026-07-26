@@ -1,0 +1,170 @@
+{
+  "documentType": "maze-ai-request",
+  "formatVersion": "1.0.0-draft.2",
+  "projectId": "maze-ms19kkn4-xn1ei",
+  "mazeRevision": 1,
+  "requestId": "req_ms19klez_up7iw0",
+  "createdAt": "2026-07-26T03:54:19.115Z",
+  "contractHash": "sha256:38a12297bfc083a721b91c76f0da28511e7543b89e3374010d683144f6e326d3",
+  "contract": {
+    "creativeRequest": {
+      "requestText": "",
+      "contentRestrictions": []
+    },
+    "writingRules": {
+      "ruleSetVersion": "1.0.0-draft.1",
+      "textPolicy": {
+        "language": "ja",
+        "normalization": "NFC",
+        "countUnit": "unicode_code_point",
+        "forbidLineBreaks": true,
+        "forbidTabs": true,
+        "forbidSpaces": true,
+        "forbidEmoji": true,
+        "terminalPunctuationMarks": [
+          "。",
+          "！",
+          "？",
+          "!",
+          "?"
+        ]
+      },
+      "endingPolicy": {
+        "main": {
+          "completion": "complete",
+          "terminalPunctuation": "natural"
+        },
+        "wrong": {
+          "completion": "fragment_or_complete",
+          "terminalPunctuation": "prefer_omit"
+        },
+        "filler": {
+          "completion": "fragment_or_complete",
+          "terminalPunctuation": "prefer_omit"
+        }
+      },
+      "titlePolicy": {
+        "required": true,
+        "minLength": 2,
+        "maxLength": 40,
+        "forbidLineBreaks": true,
+        "terminalPunctuation": "prefer_omit"
+      },
+      "semanticGuidance": {
+        "mainRoute": "M区間を順に連結した全文を、最初から最後まで自然に読める一つの日本語文章として完結させる。",
+        "wrongRoutes": "各W区間は、対応する分岐元M区間の末尾から文法的に自然につなぎ、正解とは異なる方向へ短く逸らす。特定の笑いや不条理を必須にしない。",
+        "fillers": "各F区間は作品と同じ世界観に属する独立した句または短文とし、M・Wや他のFと意味を接続しない。",
+        "decorations": "各K区間には、作品の題材に合う漢字一文字を入れる。"
+      }
+    },
+    "slots": {
+      "main": [
+        {
+          "id": "M01",
+          "requiredLength": 54
+        },
+        {
+          "id": "M02",
+          "requiredLength": 10
+        },
+        {
+          "id": "M03",
+          "requiredLength": 34
+        },
+        {
+          "id": "M04",
+          "requiredLength": 10
+        },
+        {
+          "id": "M05",
+          "requiredLength": 32
+        },
+        {
+          "id": "M06",
+          "requiredLength": 33
+        },
+        {
+          "id": "M07",
+          "requiredLength": 32
+        }
+      ],
+      "branches": [
+        {
+          "id": "B01",
+          "afterMainId": "M01",
+          "wrongSegment": {
+            "id": "W01",
+            "requiredLength": 32
+          }
+        },
+        {
+          "id": "B02",
+          "afterMainId": "M02",
+          "wrongSegment": {
+            "id": "W02",
+            "requiredLength": 25
+          }
+        },
+        {
+          "id": "B03",
+          "afterMainId": "M03",
+          "wrongSegment": {
+            "id": "W03",
+            "requiredLength": 32
+          }
+        },
+        {
+          "id": "B04",
+          "afterMainId": "M04",
+          "wrongSegment": {
+            "id": "W04",
+            "requiredLength": 29
+          }
+        },
+        {
+          "id": "B05",
+          "afterMainId": "M05",
+          "wrongSegment": {
+            "id": "W05",
+            "requiredLength": 34
+          }
+        },
+        {
+          "id": "B06",
+          "afterMainId": "M06",
+          "wrongSegment": {
+            "id": "W06",
+            "requiredLength": 31
+          }
+        }
+      ],
+      "fillers": [
+        {
+          "id": "F01",
+          "requiredLength": 17
+        },
+        {
+          "id": "F02",
+          "requiredLength": 12
+        },
+        {
+          "id": "F03",
+          "requiredLength": 10
+        },
+        {
+          "id": "F04",
+          "requiredLength": 6
+        },
+        {
+          "id": "F05",
+          "requiredLength": 5
+        },
+        {
+          "id": "F06",
+          "requiredLength": 3
+        }
+      ],
+      "decorations": []
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "fillChar": "■",
+  "counts": {
+    "不足補完": 13,
+    "余分データ除外": 2,
+    "契約情報修正": 1
+  },
+  "details": [
+    {
+      "target": "M02",
+      "message": "M02: 末尾へ「■」を 13文字追加"
+    },
+    {
+      "target": "トップレベル",
+      "message": "トップレベル: unknownTop を派生出力から除外"
+    },
+    {
+      "target": "文章区間",
+      "message": "文章区間: W99 を派生出力から除外"
+    },
+    {
+      "target": "projectId",
+      "message": "projectId: requestの値へ修正"
+    }
+  ],
+  "validation": {
+    "valid": true,
+    "errors": [],
+    "warnings": [],
+    "byTarget": {}
+  }
+}

@@ -1,0 +1,170 @@
+{
+  "package": "sentense_maze_maker_jp v1.0.0 integrated",
+  "checks": {
+    "index.html id uniqueness": {
+      "ok": true,
+      "detail": {
+        "count": 116,
+        "duplicates": []
+      }
+    },
+    "index.html JavaScript syntax": {
+      "ok": true,
+      "detail": "ok"
+    },
+    "index.html external dependencies": {
+      "ok": true,
+      "detail": {
+        "scripts": [],
+        "styles": []
+      }
+    },
+    "editor/index.html id uniqueness": {
+      "ok": true,
+      "detail": {
+        "count": 56,
+        "duplicates": []
+      }
+    },
+    "editor/index.html JavaScript syntax": {
+      "ok": true,
+      "detail": "ok"
+    },
+    "editor/index.html external dependencies": {
+      "ok": true,
+      "detail": {
+        "scripts": [],
+        "styles": []
+      }
+    },
+    "maker editor link": {
+      "ok": true,
+      "detail": "editor/index.html"
+    },
+    "schema identity maze-ai-request.schema.json": {
+      "ok": true,
+      "detail": "97ecf44944934f6bc462f74ec179776de508dbb18c41ecd6ea2a927d07b4209c"
+    },
+    "schema identity maze-ai-result.schema.json": {
+      "ok": true,
+      "detail": "eaafc625d56a0330d694aab8a369c8ecde2e2a98a9cd219220001df6d2d58dee"
+    },
+    "JSON Schema request": {
+      "ok": true,
+      "detail": []
+    },
+    "JSON Schema result": {
+      "ok": true,
+      "detail": []
+    },
+    "JSON Schema editor preview result": {
+      "ok": true,
+      "detail": []
+    },
+    "all .json parse": {
+      "ok": true,
+      "detail": {
+        "count": 22,
+        "bad": []
+      }
+    },
+    "Markdown relative links": {
+      "ok": true,
+      "detail": {
+        "checked": 13,
+        "broken": []
+      }
+    },
+    "browser maker title": {
+      "ok": true,
+      "detail": "文章迷路メーカー v1.0.0"
+    },
+    "browser editor title/version": {
+      "ok": true,
+      "detail": {
+        "title": "文章迷路エディター v0.1.0",
+        "version": "0.1.0"
+      }
+    },
+    "browser maker project generation": {
+      "ok": true,
+      "detail": {
+        "version": "1.0.0",
+        "validation": {
+          "ok": true,
+          "errors": [],
+          "warnings": []
+        }
+      }
+    },
+    "browser editor request/preview": {
+      "ok": true,
+      "detail": {
+        "load": true,
+        "preview_valid": true,
+        "non_destructive": true
+      }
+    },
+    "browser maker accepts editor preview": {
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "errors": [],
+        "warnings": [
+          "mainRoute:terminal-punctuation"
+        ]
+      }
+    },
+    "browser recovery": {
+      "ok": true,
+      "detail": {
+        "recovered": true,
+        "textCount": 9
+      }
+    },
+    "browser runtime errors": {
+      "ok": true,
+      "detail": []
+    },
+    "Python reference validator integrated pair": {
+      "ok": true,
+      "detail": {
+        "returncode": 0,
+        "stdout": "{\n  \"ok\": true,\n  \"infrastructureError\": false,\n  \"report\": {\n    \"requestSchemaValidation\": \"passed\",\n    \"resultSchemaValidation\": \"passed\",\n    \"identityValidation\": \"passed\",\n    \"semanticFunction\": \"validate_result\",\n    \"pairReport\": {\n      \"valid\": true,\n      \"errors\": [],\n      \"warnings\": [\n        \"mainRoute:completion-review\"\n      ],\n      \"repairTargets\": []\n    }\n  }\n}",
+        "stderr": ""
+      }
+    }
+  },
+  "errors": [],
+  "browser": {
+    "maker_title": "文章迷路メーカー v1.0.0",
+    "maker_editor_href": "editor/index.html",
+    "maker_project_version": "1.0.0",
+    "maker_project_validation": {
+      "ok": true,
+      "errors": [],
+      "warnings": []
+    },
+    "editor_title": "文章迷路エディター v0.1.0",
+    "editor_version": "0.1.0",
+    "editor_load_request": true,
+    "editor_preview_valid": true,
+    "editor_preview_non_destructive": true,
+    "maker_preview_validation": {
+      "ok": true,
+      "errors": [],
+      "warnings": [
+        "mainRoute:terminal-punctuation"
+      ]
+    },
+    "editor_recovery": {
+      "recovered": true,
+      "textCount": 9
+    },
+    "maker_console_errors": [],
+    "maker_page_errors": [],
+    "editor_console_errors": [],
+    "editor_page_errors": []
+  },
+  "ok": true
+}

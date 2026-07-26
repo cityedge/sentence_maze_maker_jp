@@ -1,0 +1,283 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/text-maze-data-1.0.0-draft.2.schema.json",
+  "title": "文章迷路データ (.textmaze) 1.0.0-draft.2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "documentType",
+    "formatVersion",
+    "title",
+    "author",
+    "maze",
+    "text"
+  ],
+  "properties": {
+    "documentType": {
+      "const": "text-maze-data"
+    },
+    "formatVersion": {
+      "const": "1.0.0-draft.2"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 40,
+      "pattern": "^[^\\r\\n\\t]+$"
+    },
+    "author": {
+      "type": "string",
+      "maxLength": 80,
+      "pattern": "^[^\\r\\n\\t]*$"
+    },
+    "maze": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "grid",
+        "structure",
+        "layout"
+      ],
+      "properties": {
+        "grid": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "width",
+            "height"
+          ],
+          "properties": {
+            "width": {
+              "type": "integer",
+              "minimum": 12,
+              "maximum": 35
+            },
+            "height": {
+              "type": "integer",
+              "minimum": 10,
+              "maximum": 35
+            }
+          }
+        },
+        "structure": {
+          "$ref": "#/$defs/structure"
+        },
+        "layout": {
+          "$ref": "#/$defs/layout"
+        }
+      }
+    },
+    "text": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "textBySegment",
+        "decorationTextById"
+      ],
+      "properties": {
+        "textBySegment": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[MWF][0-9]{2,4}$"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 5000
+          }
+        },
+        "decorationTextById": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^K[0-9]{2,4}$"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1,
+            "pattern": "^[々〇〆ヶ㐀-䶿一-鿿]$"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "coordinate": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "integer",
+          "minimum": 0
+        }
+      ],
+      "items": false,
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "cellPath": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/coordinate"
+      }
+    },
+    "endpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cell",
+        "side"
+      ],
+      "properties": {
+        "cell": {
+          "$ref": "#/$defs/coordinate"
+        },
+        "side": {
+          "type": "string",
+          "enum": [
+            "north",
+            "east",
+            "south",
+            "west"
+          ]
+        }
+      }
+    },
+    "branch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "afterMainId",
+        "wrongSegmentId"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^B[0-9]{2,4}$"
+        },
+        "afterMainId": {
+          "type": "string",
+          "pattern": "^M[0-9]{2,4}$"
+        },
+        "wrongSegmentId": {
+          "type": "string",
+          "pattern": "^W[0-9]{2,4}$"
+        }
+      }
+    },
+    "structure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mainSegmentIds",
+        "branches",
+        "fillerSegmentIds",
+        "decorationIds"
+      ],
+      "properties": {
+        "mainSegmentIds": {
+          "type": "array",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^M[0-9]{2,4}$"
+          }
+        },
+        "branches": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/branch"
+          }
+        },
+        "fillerSegmentIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^F[0-9]{2,4}$"
+          }
+        },
+        "decorationIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^K[0-9]{2,4}$"
+          }
+        }
+      }
+    },
+    "blockedRegion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cells"
+      ],
+      "properties": {
+        "cells": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/coordinate"
+          }
+        }
+      }
+    },
+    "layout": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start",
+        "goal",
+        "segmentCells",
+        "decorationCells",
+        "blockedRegions"
+      ],
+      "properties": {
+        "start": {
+          "$ref": "#/$defs/endpoint"
+        },
+        "goal": {
+          "$ref": "#/$defs/endpoint"
+        },
+        "segmentCells": {
+          "type": "object",
+          "minProperties": 3,
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[MWF][0-9]{2,4}$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/cellPath"
+          }
+        },
+        "decorationCells": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^K[0-9]{2,4}$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/coordinate"
+          }
+        },
+        "blockedRegions": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^D[0-9]{2,4}$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/blockedRegion"
+          }
+        }
+      }
+    }
+  }
+}
