@@ -8,8 +8,8 @@
 |---|---|---|---|
 | `*.maze-project.json` | `maze-project` | `1.0.0-draft.2` | 作業状態の完全保存 |
 | `*.textmaze` | `text-maze-data` | `1.0.0-draft.2` | 作品の構造と文章の受け渡し |
-| `*.maze-ai-request.json` | `maze-ai-request` | `1.0.0-draft.2` | GPTへの文章生成依頼 |
-| `*.maze-ai-result.json` | `maze-ai-result` | `1.0.0-draft.2` | GPTからの文章生成結果 |
+| `*.maze-ai-request.json` | `maze-ai-request` | `1.0.0-draft.2` | 文章生成スキルへの文章生成依頼 |
+| `*.maze-ai-result.json` | `maze-ai-result` | `1.0.0-draft.2` | 文章生成スキルからの文章生成結果 |
 | `*.textmaze-generations` | `text-maze-generation-presets` | `1.0.0` | 迷路生成ユーザープリセット集 |
 | `*.textmaze-writings` | `text-maze-writing-presets` | `1.0.0` | 文章作成ユーザープリセット集 |
 | `*.textmaze-designs` | `text-maze-design-presets` | `1.0.0` | デザインユーザープリセット集 |
@@ -133,7 +133,7 @@ schemas/text-maze-data.schema.json
 
 ### 目的
 
-GPTへ、文章作成に必要な契約情報だけを渡します。
+文章生成スキルへ、文章作成に必要な契約情報だけを渡します。
 
 ### 主な情報
 
@@ -160,7 +160,7 @@ GPTへ、文章作成に必要な契約情報だけを渡します。
 ### Schema
 
 ```text
-gpt/knowledge/maze-ai-request.schema.json
+schemas/maze-ai-request.schema.json
 ```
 
 ---
@@ -169,7 +169,7 @@ gpt/knowledge/maze-ai-request.schema.json
 
 ### 目的
 
-GPTが生成したタイトルと文章をアプリへ戻します。
+文章生成スキルが生成したタイトルと文章をアプリへ戻します。
 
 ### 主な情報
 
@@ -193,7 +193,7 @@ GPTが生成したタイトルと文章をアプリへ戻します。
 ### Schema
 
 ```text
-gpt/knowledge/maze-ai-result.schema.json
+schemas/maze-ai-result.schema.json
 ```
 
 ### 文章迷路エディターでの扱い
@@ -274,7 +274,7 @@ gpt/knowledge/maze-ai-result.schema.json
 }
 ```
 
-迷路、タイトル、作者、シード、GPT結果は保存しません。
+迷路、タイトル、作者、シード、文章生成スキル結果は保存しません。
 
 ---
 
@@ -330,8 +330,12 @@ PNGからプロジェクトや文章データを復元することはできま�
 
 ---
 
-## サンプルとKnowledge
+## v2.0.0 での扱い
 
-`samples/` には形式確認用のファイルがあります。
+製品とファイルのバージョンは独立しています。ブラウザとスキルの正本は `maze-project` で、座標・生成条件・表示設定と発行済み依頼の記録を保持します。描画を依頼する場合は依頼発行後の正本を使います。依頼JSONや結果だけから失われた座標を復元することはできません。
 
-AI依頼・結果のサンプルは、GPTの通常会話へ一時アップロードして試験できますが、GPTのKnowledgeへ恒常登録しないでください。
+簡易版の `presetId` は `simplePortrait` です。品質判定の採用シードは既存の `maze.generation.seed` に格納し、判定履歴は正本に追加しません。取り込み時は既存配置を再評価しません。ブラウザ版の手動設定とユーザープリセットも引き続き使用できます。
+
+出力HTMLとPNGは閲覧・印刷用です。単体HTMLには問題だけでなく答えや構造を表示するためのデータも含みます。再編集用にはプロジェクトを別途保存してください。
+
+`samples/ai-exchange/` のペアは `samples/sample-maze-project.json` に対応しています。簡易版の完成例は `samples/simple.maze-project.json` と `samples/simple.textmaze` です。

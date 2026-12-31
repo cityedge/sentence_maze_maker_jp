@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://cityedge.local/text-maze/schemas/v1.0.0-draft.2/maze-ai-request.schema.json",
   "title": "文章迷路 AI生成依頼",
-  "description": "アプリの完全プロジェクトから抽出する、外部GPTへの発注データ。座標・描画設定は含めない。",
+  "description": "アプリの完全プロジェクトから抽出する、文章生成スキルへの発注データ。座標・描画設定は含めない。",
   "type": "object",
   "additionalProperties": false,
   "required": [

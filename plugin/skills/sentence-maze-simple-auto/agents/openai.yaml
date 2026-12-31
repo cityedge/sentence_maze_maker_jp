@@ -1,0 +1,4 @@
+interface:
+  display_name: "文章迷路・簡易版全自動"
+  short_description: "既定13×17で文章迷路を自動制作し、問題画像と印刷用HTMLを返す"
+  default_prompt: "$sentence-maze-simple-auto で簡易版全自動の文章迷路を1題作り、問題画像をインライン表示してHTMLリンクを添えてください。"

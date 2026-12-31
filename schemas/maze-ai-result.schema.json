@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://cityedge.local/text-maze/schemas/v1.0.0-draft.2/maze-ai-result.schema.json",
   "title": "文章迷路 AI生成成果物",
-  "description": "外部GPTが返す限定成果物。迷路構造・生成パラメータ・描画設定は変更できない。",
+  "description": "文章生成スキルが返す限定成果物。迷路構造・生成パラメータ・描画設定は変更できない。",
   "type": "object",
   "additionalProperties": false,
   "required": [

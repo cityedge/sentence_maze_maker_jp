@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cityedge.local/text-maze/schemas/v1.0.0-draft.2/maze-ai-result.schema.json",
+  "title": "文章迷路 AI生成成果物",
+  "description": "文章生成スキルが返す限定成果物。迷路構造・生成パラメータ・描画設定は変更できない。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "documentType",
+    "formatVersion",
+    "projectId",
+    "mazeRevision",
+    "requestId",
+    "contractHash",
+    "contentDesign",
+    "title",
+    "textBySegment",
+    "decorationTextById"
+  ],
+  "properties": {
+    "documentType": {
+      "const": "maze-ai-result"
+    },
+    "formatVersion": {
+      "const": "1.0.0-draft.2"
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "mazeRevision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "requestId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "contractHash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "contentDesign": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "theme",
+        "writerPersona",
+        "mainRoutePlan",
+        "wrongRouteApproach",
+        "fillerApproach"
+      ],
+      "properties": {
+        "theme": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200
+        },
+        "writerPersona": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200
+        },
+        "mainRoutePlan": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1600
+        },
+        "wrongRouteApproach": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200
+        },
+        "fillerApproach": {
+          "type": "string",
+          "maxLength": 800
+        }
+      }
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "textBySegment": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[MWF][0-9]{2,4}$"
+      },
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "decorationTextById": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^K[0-9]{2,4}$"
+      },
+      "additionalProperties": {
+        "type": "string"
+      }
+    }
+  }
+}

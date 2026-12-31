@@ -1,0 +1,4 @@
+interface:
+  display_name: "文章迷路アイデア相談 / Sentence Maze Ideas"
+  short_description: "迷路の容量に合わせて題材・雰囲気・筋書きを一緒に考えて執筆へつなぐ"
+  default_prompt: "$sentence-maze-ideas を使い、今回の文章迷路のアイデアを一緒に考えてください。"
