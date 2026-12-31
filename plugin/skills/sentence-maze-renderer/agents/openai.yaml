@@ -1,0 +1,4 @@
+interface:
+  display_name: "文章迷路の描画"
+  short_description: "迷路と完成文章を照合し、PNG画像とHTMLプレビューを作成する"
+  default_prompt: "$sentence-maze-renderer で、プロジェクトと生成結果からPNG画像とHTML Canvasプレビューを作ってください。"

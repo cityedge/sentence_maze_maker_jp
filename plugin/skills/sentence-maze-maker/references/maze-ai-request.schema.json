@@ -1,0 +1,432 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cityedge.local/text-maze/schemas/v1.0.0-draft.2/maze-ai-request.schema.json",
+  "title": "文章迷路 AI生成依頼",
+  "description": "アプリの完全プロジェクトから抽出する、文章生成スキルへの発注データ。座標・描画設定は含めない。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "documentType",
+    "formatVersion",
+    "projectId",
+    "mazeRevision",
+    "requestId",
+    "createdAt",
+    "contractHash",
+    "contract"
+  ],
+  "properties": {
+    "documentType": {
+      "const": "maze-ai-request"
+    },
+    "formatVersion": {
+      "const": "1.0.0-draft.2"
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "mazeRevision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "requestId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contractHash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "creativeRequest",
+        "writingRules",
+        "slots"
+      ],
+      "properties": {
+        "creativeRequest": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "requestText",
+            "contentRestrictions"
+          ],
+          "properties": {
+            "requestText": {
+              "type": "string",
+              "maxLength": 4000
+            },
+            "contentRestrictions": {
+              "type": "array",
+              "maxItems": 30,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400
+              }
+            }
+          }
+        },
+        "writingRules": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "ruleSetVersion",
+            "textPolicy",
+            "endingPolicy",
+            "titlePolicy",
+            "semanticGuidance"
+          ],
+          "properties": {
+            "ruleSetVersion": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "textPolicy": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "language",
+                "normalization",
+                "countUnit",
+                "forbidLineBreaks",
+                "forbidTabs",
+                "forbidSpaces",
+                "forbidEmoji",
+                "terminalPunctuationMarks"
+              ],
+              "properties": {
+                "language": {
+                  "const": "ja"
+                },
+                "normalization": {
+                  "const": "NFC"
+                },
+                "countUnit": {
+                  "const": "unicode_code_point"
+                },
+                "forbidLineBreaks": {
+                  "const": true
+                },
+                "forbidTabs": {
+                  "const": true
+                },
+                "forbidSpaces": {
+                  "const": true
+                },
+                "forbidEmoji": {
+                  "const": true
+                },
+                "terminalPunctuationMarks": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2
+                  }
+                }
+              }
+            },
+            "endingPolicy": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "main",
+                "wrong",
+                "filler"
+              ],
+              "properties": {
+                "main": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "completion",
+                    "terminalPunctuation"
+                  ],
+                  "properties": {
+                    "completion": {
+                      "type": "string",
+                      "enum": [
+                        "complete",
+                        "fragment_or_complete"
+                      ]
+                    },
+                    "terminalPunctuation": {
+                      "type": "string",
+                      "enum": [
+                        "natural",
+                        "prefer_omit",
+                        "required",
+                        "forbidden"
+                      ]
+                    }
+                  }
+                },
+                "wrong": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "completion",
+                    "terminalPunctuation"
+                  ],
+                  "properties": {
+                    "completion": {
+                      "type": "string",
+                      "enum": [
+                        "complete",
+                        "fragment_or_complete"
+                      ]
+                    },
+                    "terminalPunctuation": {
+                      "type": "string",
+                      "enum": [
+                        "natural",
+                        "prefer_omit",
+                        "required",
+                        "forbidden"
+                      ]
+                    }
+                  }
+                },
+                "filler": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "completion",
+                    "terminalPunctuation"
+                  ],
+                  "properties": {
+                    "completion": {
+                      "type": "string",
+                      "enum": [
+                        "complete",
+                        "fragment_or_complete"
+                      ]
+                    },
+                    "terminalPunctuation": {
+                      "type": "string",
+                      "enum": [
+                        "natural",
+                        "prefer_omit",
+                        "required",
+                        "forbidden"
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "titlePolicy": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "required",
+                "minLength",
+                "maxLength",
+                "forbidLineBreaks",
+                "terminalPunctuation"
+              ],
+              "properties": {
+                "required": {
+                  "const": true
+                },
+                "minLength": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100
+                },
+                "maxLength": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 200
+                },
+                "forbidLineBreaks": {
+                  "const": true
+                },
+                "terminalPunctuation": {
+                  "type": "string",
+                  "enum": [
+                    "natural",
+                    "prefer_omit",
+                    "required",
+                    "forbidden"
+                  ]
+                }
+              }
+            },
+            "semanticGuidance": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "mainRoute",
+                "wrongRoutes",
+                "fillers",
+                "decorations"
+              ],
+              "properties": {
+                "mainRoute": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1200
+                },
+                "wrongRoutes": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1200
+                },
+                "fillers": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1200
+                },
+                "decorations": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 600
+                }
+              }
+            }
+          }
+        },
+        "slots": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "main",
+            "branches",
+            "fillers",
+            "decorations"
+          ],
+          "properties": {
+            "main": {
+              "type": "array",
+              "minItems": 2,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "requiredLength"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[MWF][0-9]{2,4}$"
+                  },
+                  "requiredLength": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10000
+                  }
+                }
+              }
+            },
+            "branches": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "afterMainId",
+                  "wrongSegment"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^B[0-9]{2,4}$"
+                  },
+                  "afterMainId": {
+                    "type": "string",
+                    "pattern": "^M[0-9]{2,4}$"
+                  },
+                  "wrongSegment": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "id",
+                      "requiredLength"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^W[0-9]{2,4}$"
+                      },
+                      "requiredLength": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 10000
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "fillers": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "requiredLength"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[MWF][0-9]{2,4}$"
+                  },
+                  "requiredLength": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10000
+                  }
+                }
+              }
+            },
+            "decorations": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "kind",
+                  "requiredLength"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^K[0-9]{2,4}$"
+                  },
+                  "kind": {
+                    "const": "single_kanji"
+                  },
+                  "requiredLength": {
+                    "const": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

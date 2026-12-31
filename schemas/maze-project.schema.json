@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://cityedge.local/text-maze/schemas/v1.0.0-draft.2/maze-project.schema.json",
   "title": "文章迷路 AI-first 完全プロジェクト",
-  "description": "アプリが所有する完全な正規データ。GPT入出力はこのデータから派生し、このデータへ限定的に統合される。",
+  "description": "アプリが所有する完全な正規データ。文章生成用の依頼と結果はこのデータから派生し、このデータへ限定的に統合される。",
   "type": "object",
   "additionalProperties": false,
   "required": [

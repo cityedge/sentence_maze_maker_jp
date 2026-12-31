@@ -1,0 +1,4 @@
+interface:
+  display_name: "文章迷路の構造生成"
+  short_description: "簡易版を含む7プリセットで迷路を作り、正本から執筆と描画へつなぐ"
+  default_prompt: "$sentence-maze-structure で正方形の文章迷路を構造から作り、アイデアを相談してPNGとHTMLまで仕上げてください。"

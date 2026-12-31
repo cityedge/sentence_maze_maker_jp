@@ -1,0 +1,6 @@
+{
+  "source": "index.html",
+  "sourceSha256": "d0c1fa0bb82c1ed96679ec57e84791070a736c3585b3a2fe4159e4c31885238e",
+  "engineSha256": "8976ae1fe9a636b2133b908494156207f4bf3bee55b01cab7f3a01cdbcf69dfd",
+  "change": "Normalize source newlines to LF and disable DOMContentLoaded init only; algorithms unchanged."
+}

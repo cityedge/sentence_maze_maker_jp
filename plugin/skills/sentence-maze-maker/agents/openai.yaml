@@ -1,0 +1,4 @@
+interface:
+  display_name: "文章迷路メーカー / Sentence Maze Maker"
+  short_description: "依頼JSONから迷路用の企画・文章・タイトル・装飾文字を作成"
+  default_prompt: "$sentence-maze-maker を使い、添付のmaze-ai-request.jsonに合う文章迷路の結果JSONを作成してください。"

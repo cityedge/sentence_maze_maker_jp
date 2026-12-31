@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'">
+<title>文章迷路 / Sentence Maze</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,"Yu Gothic",sans-serif;background:#10151d;color:#edf2f8}*{box-sizing:border-box}body{margin:0}main{max-width:1200px;margin:auto;padding:28px 24px 40px}header{display:flex;align-items:center;justify-content:space-between;gap:20px}h1{font-size:23px;margin:8px 0;overflow-wrap:anywhere}.eyebrow{color:#91b9e7;letter-spacing:.12em;font-size:12px}p{color:#aab9cd;line-height:1.7}.toolbar{display:flex;gap:16px;align-items:end;flex-wrap:wrap;padding:18px;margin:22px 0 12px;border:1px solid #324052;border-radius:14px;background:#19222f}label{display:grid;gap:7px;font-size:13px;color:#b9c6d8}select,button{font:inherit;border:1px solid #465b73;border-radius:8px;background:#26364a;color:#f3f6fa;padding:9px 12px;min-height:40px}button{cursor:pointer}button:hover{background:#354d69}button:disabled{opacity:.4;cursor:default}button.primary{background:#b6d7ff;color:#102034;border-color:#b6d7ff;font-weight:700}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #7cbaff;outline-offset:3px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}#status{font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}#status.error{color:#ffb5b5}#stage{border:1px solid #324052;border-radius:14px;padding:20px;overflow:auto;background:#202b3a;min-height:150px}canvas{display:block;margin:auto;max-width:100%;height:auto!important;border-radius:2px}#details{font-size:12px;color:#8fa4bf;margin:12px 0}input[type=range]{width:120px;accent-color:#b6d7ff}noscript{display:block;padding:20px;color:#ffb5b5}@media(max-width:600px){main{padding:18px 12px}header{align-items:start;gap:10px}h1{font-size:19px}.toolbar{gap:12px;padding:13px}.actions{width:100%;margin-left:0}.actions button{flex:1}#stage{padding:10px}header select{max-width:105px}}
+canvas[hidden]{display:none}
+#printStage{display:none}
+@media print{
+  :root{color-scheme:light;background:#fff}
+  body{margin:0;background:#fff}
+  main{display:none}
+  #printStage{display:block;line-height:0;break-inside:avoid}
+  #printCanvas{margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:100vh;border-radius:0;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  #printError{color:#000;line-height:1.5}
+}
+</style>
+</head>
+<body><main>
+<header><div><div class="eyebrow">SENTENCE MAZE</div><h1 id="workTitle" data-i18n="heading">文章迷路プレビュー</h1></div><label><span data-i18n="language">言語</span><select id="language" aria-label="Language / 言語"><option value="ja">日本語</option><option value="en">English</option></select></label></header>
+<p data-i18n="intro">迷路に埋め込んだ文章を確認し、画像や完成データを保存できます。</p>
+<div class="toolbar">
+<label><span data-i18n="view">表示</span><select id="viewMode"><option value="text" data-i18n="puzzle">問題</option><option value="answer" data-i18n="answer">答え（経路色分け）</option><option value="structure" data-i18n="structure">構造</option><option value="labels" data-i18n="labels">区間ID</option></select></label>
+<label><span><span data-i18n="cell">マスの大きさ</span> <output id="zoomValue">32</output></span><input id="zoom" type="range" min="8" max="80" step="1" value="32"></label>
+<label><span data-i18n="resolution">PNG倍率</span><select id="scale"><option value="1">1×</option><option value="2">2×</option></select></label>
+<div class="actions"><button id="png" class="primary" disabled data-i18n="png">PNGを保存</button><button id="print" disabled data-i18n="print">印刷</button><button id="project" disabled data-i18n="project">プロジェクト</button><button id="textmaze" disabled data-i18n="textmaze">.textmaze</button></div>
+</div>
+<p id="status" role="status" aria-live="polite">検証中… / Validating…</p><div id="stage"><canvas id="mazeCanvas" role="img" aria-label="文章迷路 / Sentence maze" hidden></canvas></div><p id="details"></p>
+<noscript>JavaScriptを有効にして開いてください。 / Enable JavaScript to validate and draw this maze.</noscript>
+</main>
+<div id="printStage"><canvas id="printCanvas" role="img" hidden></canvas><p id="printError" hidden></p></div>
+<script id="maze-payload" type="application/json">@@PAYLOAD@@</script>
+<script>@@CORE@@</script>
+<script>@@MODEL@@</script>
+<script>@@PREVIEW@@</script>
+</body></html>

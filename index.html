@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>文章迷路メーカー v1.0.0</title>
+<title>文章迷路スタジオ v2.0.0</title>
 <style>
   :root {
     color-scheme: dark;
@@ -106,7 +106,11 @@
   .badge.ok { color: #9be9a8; background: #102619; border-color: #2e6a3e; }
   .badge.ng { color: #ffb4ad; background: #2b1517; border-color: #71383b; }
   .footer-note { color: var(--muted); font-size: 11px; padding: 8px 2px 18px; line-height: 1.5; }
-  .workflow-launch { width: 100%; margin-bottom: 10px; }
+  .handoff { margin: 12px 0; font-size: 13px; line-height: 1.7; overflow-wrap: anywhere; }
+  .handoff summary { cursor: pointer; font-weight: 700; }
+  .handoff ol { padding: 0 12px 0 2.35em; }
+  .handoff p { margin: 10px 12px; }
+  .handoff blockquote { margin: 10px 0; padding: 8px 12px; border-left: 3px solid currentColor; background: #8294aa20; user-select: all; }
   a.tool-link { display: block; width: 100%; padding: 9px 12px; border: 1px solid #4b6078; border-radius: 8px; background: #16202c; color: var(--text); text-align: center; text-decoration: none; font-weight: 650; }
   a.tool-link:hover { border-color: #66809e; background: #1b2a39; }
   .subsection-title { margin: 14px 0 8px; padding-top: 10px; border-top: 1px solid var(--line); color: #d9e4ef; font-size: 12px; font-weight: 800; }
@@ -119,7 +123,6 @@
   .help-tooltip.visible { opacity: 1; visibility: visible; transform: translateY(0); }
   .field-label[data-tooltip], .check-row[data-tooltip], .subsection-title[data-tooltip], .stat .label[data-tooltip], th[data-tooltip], summary[data-tooltip], .legend-item[data-tooltip] { cursor: help; }
   .field-label[data-tooltip]::after, .check-row[data-tooltip]::after, .subsection-title[data-tooltip]::after, .stat .label[data-tooltip]::after { content: '?'; display: inline-grid; place-items: center; width: 14px; height: 14px; margin-left: 5px; border: 1px solid #5c7088; border-radius: 50%; color: #a9c4df; font-size: 9px; font-weight: 800; vertical-align: 1px; }
-  .settings-url { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 11px; }
   .preset-summary { margin-top: 7px; padding: 8px 10px; border: 1px solid #26384a; border-radius: 8px; background: #0d1721; color: #c9d7e5; font-size: 11px; line-height: 1.45; }
   .design-preset-box { margin: 10px 0 14px; padding: 10px; border: 1px solid #2a3a4c; border-radius: 9px; background: #0d1721; }
   .design-preset-row { display: grid; grid-template-columns: minmax(160px,1fr) auto auto; gap: 7px; align-items: end; }
@@ -164,6 +167,8 @@
   @media (max-width: 560px) {
     header { align-items: flex-start; }
     .brand small { display: none; }
+    .preview-panel .panel-head { flex-wrap: wrap; }
+    .preview-panel .view-controls { flex-wrap: wrap; }
     .grid-2, .grid-3 { grid-template-columns: 1fr; }
     .top-grid { grid-template-columns: 1fr 1fr; }
   }
@@ -184,8 +189,8 @@
   <div class="brand">
     <div class="brand-mark">迷</div>
     <div>
-      <h1>文章迷路メーカー v1.0.0</h1>
-      <small>data 1.0.0-draft.2</small>
+      <h1>文章迷路スタジオ v2.0.0</h1>
+      <small>ブラウザ版メーカー · data 1.0.0-draft.2</small>
     </div>
   </div>
 </header>
@@ -225,8 +230,8 @@
       <div class="hint">高密度方式では使用率を優先し、正解文・誤答文の実文字数は指定範囲内で調整されます。</div>
       <div class="field">
         <label class="field-label" for="seed">次のシード</label>
-        <input id="seed" type="text" value="" maxlength="120" autocomplete="off" spellcheck="false">
-        <div class="hint">次に作る迷路で使う値です。同じ設定と同じシードを指定すると、同じ迷路を再生成できます。</div>
+        <input id="seed" type="text" value="" maxlength="300" autocomplete="off" spellcheck="false">
+        <div class="hint">長い直線が密集すると最大8候補まで試します。同じ設定で再現するには、作成後の「現在のシード」を使ってください。</div>
       </div>
       <div class="button-row" style="margin-top:10px"><button id="generateBtn" type="button" class="primary">迷路を作成</button></div>
       <div id="currentSeedBox" class="seed-display"><span>現在のシード</span><code id="currentSeedLabel">—</code><button id="copyCurrentSeedBtn" type="button" disabled>現在値をコピー</button></div>
@@ -249,13 +254,23 @@
         <input id="writingPresetsFileInput" class="sr-only" type="file" accept=".textmaze-writings,application/json,.json,text/plain">
         <div id="writingPresetStatus" class="design-preset-status">「おまかせ（空欄）」を適用しています。各サンプルでは、文章の希望と内容制限の書き方を確認できます。</div>
       </div>
-      <div class="field"><label class="field-label" for="creativeRequestText">作りたい文章の希望</label><textarea id="creativeRequestText" rows="6" maxlength="4000" placeholder="題材、読者、文体、結末などを自由に入力してください。空欄なら統合GPTにおまかせします。"></textarea></div>
+      <div class="field"><label class="field-label" for="creativeRequestText">作りたい文章の希望</label><textarea id="creativeRequestText" rows="6" maxlength="4000" placeholder="題材、読者、文体、結末などを自由に入力してください。空欄ならスキルで相談するか、おまかせにできます。"></textarea></div>
       <div class="field"><label class="field-label" for="restrictions">内容制限（1行に1項目）</label><textarea id="restrictions" rows="4" maxlength="12000" placeholder="例：暴力的・残酷な表現を使わない"></textarea></div>
-      <div class="hint">迷路の区間数と必要文字数が確定した後、統合GPTが企画設計と文章作成をまとめて行います。</div>
+      <div class="hint">依頼JSONには区間ごとの文字数、文章の希望、内容制限が入ります。自動送信はしません。</div>
       <div class="subsection-title">AI生成依頼</div>
 
       <div class="button-row"><button id="downloadAiRequestBtn" type="button" disabled class="primary">依頼JSON出力</button><button id="copyAiRequestBtn" type="button" disabled>依頼JSONをコピー</button></div>
-      <button id="launchAiGptBtn" type="button" class="primary workflow-launch" style="margin-top:10px">文章迷路AIライターを起動</button>
+      <details id="skillGuide" class="handoff">
+        <summary>スキルへの渡し方</summary>
+        <ol>
+          <li>依頼JSONを出力し、手順5でプロジェクトも保存します。</li>
+          <li>文章迷路スタジオの <code>sentence-maze-maker</code> に依頼JSONを添付し、次のように伝えます。</li>
+        </ol>
+        <blockquote>この依頼に沿って文章を作り、結果の maze-ai-result JSON を返してください。題材はおまかせします。</blockquote>
+        <p>相談する場合は、最後の一文を「題材は一緒に考えたいです」に変えてください。</p>
+        <p>結果を手順3に貼り付けます。自分で書く場合は同じ依頼JSONをエディターで開きます。</p>
+        <p>AIに描画まで頼む場合は、依頼発行後のプロジェクトと結果JSONが必要です。作者名などの内容を確認してから渡してください。</p>
+      </details>
       <div id="aiRequestStatus" class="hint">先に迷路を作成してください。</div>
     </div>
   </details>
@@ -263,12 +278,12 @@
   <details class="workflow-section">
     <summary>3. テキストの流し込み</summary>
     <div class="section-body">
-      <div class="field"><label class="field-label" for="aiResultPaste">GPT出力を貼り付け</label><textarea id="aiResultPaste" rows="9" spellcheck="false" placeholder="```json&#10;{ ... }&#10;```"></textarea></div>
+      <div class="field"><label class="field-label" for="aiResultPaste">結果JSONを貼り付け</label><textarea id="aiResultPaste" rows="9" spellcheck="false" placeholder="```json&#10;{ ... }&#10;```"></textarea></div>
       <div class="button-row"><button id="applyAiResultBtn" type="button" disabled class="primary">貼り付けた出力を検証・反映</button></div>
       <div id="textImportStatus" class="hint">requestId、contractHash、区間ID、文字数、禁止文字をアプリ側で検証します。</div>
       <div class="subsection-title">手動編集・結果修復</div>
       <a class="tool-link" href="editor/index.html" target="_blank" rel="noopener noreferrer">文章迷路エディターを開く</a>
-      <div class="hint">付属エディターでは、依頼JSONに合わせて人間が文章を作成したり、不備のあるGPT結果を修正したりできます。作業途中の内容を本体確認用JSONとしてコピーすることもできます。</div>
+      <div class="hint">付属エディターでは、依頼JSONに合わせて人間が文章を作成したり、不備のある結果JSONを修正したりできます。作業途中の内容を本体確認用JSONとしてコピーすることもできます。</div>
     </div>
   </details>
 
@@ -324,13 +339,13 @@
     <div class="section-body">
       <div class="subsection-title" style="margin-top:0;padding-top:0;border-top:0">プロジェクト</div>
       <div class="field"><label class="field-label" for="projectId">プロジェクトID（保存名）</label><input id="projectId" type="text" value="maze_001" pattern="[A-Za-z0-9._-]+"></div>
-      <div class="button-row"><button id="importProjectBtn" type="button">プロジェクトを読込</button><button id="downloadProjectBtn" type="button" disabled>v1プロジェクトJSON</button></div>
+      <div class="button-row"><button id="importProjectBtn" type="button">プロジェクトを読込</button><button id="downloadProjectBtn" type="button" disabled>プロジェクトを保存</button></div>
       <input id="projectFileInput" class="sr-only" type="file" accept="application/json,.json,.txt,text/plain">
       <div class="hint">v1.0.0-draft.2プロジェクトを保存・復元できます。新しい迷路を生成すると、使用したシードに基づくIDへ自動更新されます。旧v0.5.0形式も読込時のみ自動変換します。</div>
       <div class="subsection-title">文章迷路データ</div>
       <div class="button-row"><button id="importTextMazeDataBtn" type="button">文章迷路データを読込</button><button id="downloadTextMazeDataBtn" type="button" disabled class="primary">文章迷路データを保存</button></div>
       <input id="textMazeDataFileInput" class="sr-only" type="file" accept=".textmaze,application/json,.json,text/plain">
-      <div class="hint">タイトル、作者、v1ネイティブの迷路構造、出入口、収録テキストだけを保存します。デザイン設定、AI依頼、生成条件、管理情報は含みません。独自拡張子は .textmaze です。旧draft.1ファイルも読込時に自動変換します。</div>
+      <div class="hint">タイトル、作者、迷路構造、出入口、収録テキストだけを保存します。デザイン設定、AI依頼、生成条件、管理情報は含みません。独自拡張子は .textmaze です。旧draft.1ファイルも読込時に自動変換します。</div>
       <div class="subsection-title">迷路詳細設定</div>
       <div class="hint" style="margin:0 0 10px">プリセット連動値を個別に変更すると、迷路プリセットは「カスタム」へ切り替わります。</div>
       <div class="grid-2"><div class="field"><label class="field-label" for="gridWidth">横マス数</label><input id="gridWidth" type="number" min="12" max="35" value="21"></div><div class="field"><label class="field-label" for="gridHeight">縦マス数</label><input id="gridHeight" type="number" min="10" max="35" value="21"></div></div>
@@ -340,9 +355,6 @@
       <div class="grid-2"><div class="field"><label class="field-label" for="fillerMin">独立テキストの最小文字数</label><input id="fillerMin" type="number" min="2" max="200" value="2"></div><div class="field"><label class="field-label" for="fillerMax">独立テキストの目安最大文字数</label><input id="fillerMax" type="number" min="2" max="500" value="36"></div></div>
       <div class="field"><label class="field-label" for="qualityAttempts">候補試行回数</label><input id="qualityAttempts" type="number" min="10" max="500" step="10" value="120"></div>
       <div class="hint">独立テキストにできない残余マスは、連結領域ごとに個別の塗りつぶし領域として記録します。</div>
-      <div class="subsection-title">GPTリンク設定</div>
-      <div class="field"><label class="field-label" for="aiGptUrl">文章迷路AIライターのURL</label><input id="aiGptUrl" class="settings-url" type="url" placeholder="https://chatgpt.com/g/..."></div>
-      <div class="hint">URLはこのブラウザへ保存され、「文章迷路AIライターを起動」ボタンで使用されます。</div>
     </div>
   </details>
 </aside>
@@ -361,7 +373,7 @@
 
   <div class="preview-panel">
     <div class="panel-head">
-      <h2>空迷路プレビュー</h2>
+      <h2>迷路プレビュー</h2>
       <div class="view-controls">
         <select id="viewMode" aria-label="表示モード">
           <option value="structure">構造色分け</option>
@@ -395,7 +407,7 @@
     <summary><span>残余領域一覧</span><span id="residualSummary" class="hint"></span></summary>
     <div class="table-wrap"><table><thead><tr><th>領域ID</th><th>現在の用途</th><th>マス数</th><th>範囲</th><th>ラベル</th></tr></thead><tbody id="residualTableBody"></tbody></table></div>
   </details>
-  <div class="footer-note">v1.0.0はv1ネイティブ構造で生成・検証・描画・保存を行います。旧v0.5.0プロジェクトと旧 .textmaze draft.1 は、読み込み時だけv1形式へ変換します。</div>
+  <div class="footer-note">保存形式は 1.0.0-draft.2 です。旧v0.5.0プロジェクトと旧 .textmaze draft.1 は、読み込み時だけ現行形式へ変換します。</div>
 </section>
 </main>
 </div>
@@ -430,10 +442,9 @@ const TEXT = Object.freeze({
   "generating": "迷路構造を生成しています…",
   "imported": "プロジェクトJSONを読み込みました。",
   "initialMessage": "迷路プリセットを選択し、「迷路を作成」を押してください。",
-  "invalidGptUrl": "GPTのURLが正しくありません。",
   "invalidImport": "対応するv1またはv0.5.0プロジェクトJSONを読み込めませんでした。",
   "invalidSettings": "生成条件を確認してください。",
-  "invalidText": "GPT出力を読み込めませんでした。",
+  "invalidText": "結果JSONを読み込めませんでした。",
   "kindFiller": "独立",
   "kindMain": "正解",
   "kindWrong": "誤答",
@@ -451,7 +462,7 @@ const TEXT = Object.freeze({
   "roleIsolated": "独立終端",
   "routeSummary": "正答 {main}文字・誤答 {wrong}文字・独立 {filler}文字",
   "textCleared": "文章を解除しました。",
-  "textImported": "GPT出力を検証し、文章を迷路へ配置しました。",
+  "textImported": "結果JSONを検証し、文章を迷路へ配置しました。",
   "textReady": "文章読込済み",
   "validationNg": "不合格",
   "validationOk": "合格"
@@ -618,7 +629,7 @@ const TEXT_MAZE_DATA_FORMAT='1.0.0-draft.2';
 const TEXT_MAZE_DATA_LEGACY_FORMAT='1.0.0-draft.1';
 const TEXT_MAZE_EXTENSION='.textmaze';
 const APP_ID='text-maze-maker-ai';
-const APP_VERSION='1.0.0';
+const APP_VERSION='2.0.0';
 const WRITING_RULES={ruleSetVersion:'1.0.0-draft.1',textPolicy:{language:'ja',normalization:'NFC',countUnit:'unicode_code_point',forbidLineBreaks:true,forbidTabs:true,forbidSpaces:true,forbidEmoji:true,terminalPunctuationMarks:['。','！','？','!','?']},endingPolicy:{main:{completion:'complete',terminalPunctuation:'natural'},wrong:{completion:'fragment_or_complete',terminalPunctuation:'prefer_omit'},filler:{completion:'fragment_or_complete',terminalPunctuation:'prefer_omit'}},titlePolicy:{required:true,minLength:2,maxLength:40,forbidLineBreaks:true,terminalPunctuation:'prefer_omit'},semanticGuidance:{mainRoute:'M区間を順に連結した全文を、最初から最後まで自然に読める一つの日本語文章として完結させる。',wrongRoutes:'各W区間は、対応する分岐元M区間の末尾から文法的に自然につなぎ、正解とは異なる方向へ短く逸らす。特定の笑いや不条理を必須にしない。',fillers:'各F区間は作品と同じ世界観に属する独立した句または短文とし、M・Wや他のFと意味を接続しない。',decorations:'各K区間には、作品の題材に合う漢字一文字を入れる。'}};
 const state = { projectV1:null, currentRequest:null, textReport:null, aiReport:null };
 // alpha.12 phase 6: projectV1 is the only runtime project model.
@@ -627,7 +638,7 @@ const state = { projectV1:null, currentRequest:null, textReport:null, aiReport:n
 const clone=value=>JSON.parse(JSON.stringify(value));
 function uniqueLines(value,maxItems=30){return [...new Set(String(value||'').split(/\r?\n/).map(v=>v.trim()).filter(Boolean))].slice(0,maxItems);}
 function readCreativeRequest(){return{requestText:document.getElementById('creativeRequestText').value.slice(0,4000),contentRestrictions:uniqueLines(document.getElementById('restrictions').value,30)};}
-function compatibilityPuzzleBrief(creative){const request=creative.requestText.trim();return{theme:request||'題材、舞台、文体、筋書きを統合GPTに一任する文章迷路。',writerPersona:'迷路構造と創作希望を確認して、読みやすい日本語を書く執筆者。',correctRouteInstruction:WRITING_RULES.semanticGuidance.mainRoute,wrongRouteInstruction:WRITING_RULES.semanticGuidance.wrongRoutes,contentRestrictions:clone(creative.contentRestrictions)};}
+function compatibilityPuzzleBrief(creative){const request=creative.requestText.trim();return{theme:request||'題材、舞台、文体、筋書きが未指定の文章迷路。',writerPersona:'迷路構造と創作希望を確認して、読みやすい日本語を書く執筆者。',correctRouteInstruction:WRITING_RULES.semanticGuidance.mainRoute,wrongRouteInstruction:WRITING_RULES.semanticGuidance.wrongRoutes,contentRestrictions:clone(creative.contentRestrictions)};}
 function migrateLegacyPresentationToV1(project){const r=ensureLegacyRenderSettings(project).render;return{cellSize:r.cellSize,bodyText:{fontFamily:r.fontFamily,fontWeight:r.fontWeight,fontSizePercent:r.bodyFontSizePercent,color:r.textColor},backgrounds:{outer:{color:r.outerBgColor,transparent:!!r.outerBgTransparent},inner:{color:r.innerBgColor,transparent:!!r.innerBgTransparent}},walls:{wallColor:r.wallColor,gridColor:r.gridColor},routeFills:{main:r.mainFill,wrong:r.wrongFill,filler:r.fillerFill,blocked:r.blockedColor,blockedPrint:r.blockedPrintColor},endpoints:{showStartArrow:r.showStartArrow!==false,showGoalArrow:r.showGoalArrow!==false,openStartGoal:r.openStartGoal!==false,color:r.endpointColor},title:{show:r.showTitle!==false,color:r.titleColor,fontSize:r.titleFontSize,align:r.titleAlign,fontFamily:r.titleFontFamily,fontWeight:r.titleFontWeight},author:{show:r.showAuthor!==false,color:r.authorColor,fontSize:r.authorFontSize,align:r.authorAlign,fontFamily:r.authorFontFamily,fontWeight:r.authorFontWeight},export:{scale:Number((typeof document!=='undefined'?document.getElementById('exportScale')?.value:null)||2)}};}
 function defaultV1Presentation(){
   const r=DEFAULT_RENDER;
@@ -814,7 +825,7 @@ async function ensureAiRequest(){if(!state.projectV1)throw new Error('プロジ�
 function expectedV1Ids(project){const s=project.maze.structure;return{text:[...s.mainSegmentIds,...s.branches.map(b=>b.wrongSegmentId),...s.fillerSegmentIds].sort(),deco:[...s.decorationIds].sort()};}
 function hasEmojiV1(text){try{return /[\p{Extended_Pictographic}\u200D\uFE0E\uFE0F]/u.test(text);}catch{return /[\u{1F000}-\u{1FAFF}]/u.test(text);}}
 function validateContentCore(project,payload){const errors=[],warnings=[],expected=expectedV1Ids(project),texts=payload?.textBySegment&&typeof payload.textBySegment==='object'&&!Array.isArray(payload.textBySegment)?payload.textBySegment:{},decos=payload?.decorationTextById&&typeof payload.decorationTextById==='object'&&!Array.isArray(payload.decorationTextById)?payload.decorationTextById:{},marks=project.writingRules.textPolicy.terminalPunctuationMarks,l=project.maze.layout.segmentCells;const actualText=Object.keys(texts).sort(),actualDeco=Object.keys(decos).sort();for(const id of expected.text)if(!(id in texts))errors.push(`missing:${id}`);for(const id of actualText)if(!expected.text.includes(id))errors.push(`extra:${id}`);for(const id of expected.deco)if(!(id in decos))errors.push(`decoration-missing:${id}`);for(const id of actualDeco)if(!expected.deco.includes(id))errors.push(`decoration-extra:${id}`);for(const id of expected.text){const value=texts[id];if(typeof value!=='string'){errors.push(`${id}:not-string`);continue;}const normalized=value.normalize('NFC'),len=Array.from(normalized).length,required=l[id]?.length;if(normalized!==value)errors.push(`${id}:not-nfc`);if(len!==required)errors.push(`${id}:length:${len}/${required}`);if(/[\s\u3000]/u.test(normalized))errors.push(`${id}:space`);if(hasEmojiV1(normalized))errors.push(`${id}:emoji`);if((id.startsWith('W')||id.startsWith('F'))&&marks.some(mark=>normalized.endsWith(mark)))warnings.push(`${id}:terminal-punctuation`);}for(const id of expected.deco){const value=decos[id];if(typeof value!=='string'||Array.from(value.normalize('NFC')).length!==1||!isSingleKanji(value.normalize('NFC')))errors.push(`${id}:single-kanji`);}const mainText=project.maze.structure.mainSegmentIds.map(id=>texts[id]||'').join('');if(mainText&&!marks.some(mark=>mainText.endsWith(mark)))warnings.push('mainRoute:terminal-punctuation');return{errors,warnings};}
-function validateAiResult(result){const errors=[],warnings=[];if(!state.projectV1)errors.push('project:missing');const stamp=state.projectV1?.aiState?.lastRequest;if(!stamp)errors.push('request:missing');if(!result||typeof result!=='object'||Array.isArray(result))return{ok:false,errors:['result:root'],warnings};const expectedKeys=['documentType','formatVersion','projectId','mazeRevision','requestId','contractHash','contentDesign','title','textBySegment','decorationTextById'];for(const key of expectedKeys)if(!(key in result))errors.push(`missing-field:${key}`);for(const key of Object.keys(result))if(!expectedKeys.includes(key))errors.push(`extra-field:${key}`);if(result.documentType!=='maze-ai-result')errors.push('documentType');if(result.formatVersion!==V1_FORMAT)errors.push('formatVersion');if(result.projectId!==state.projectV1?.projectId)errors.push('projectId');if(result.mazeRevision!==state.projectV1?.maze?.revision)errors.push('mazeRevision');if(result.requestId!==stamp?.requestId)errors.push('requestId');if(result.contractHash!==stamp?.contractHash)errors.push('contractHash');const contentKeys=['theme','writerPersona','mainRoutePlan','wrongRouteApproach','fillerApproach'],design=result.contentDesign;if(!design||typeof design!=='object'||Array.isArray(design))errors.push('contentDesign');else{for(const key of contentKeys)if(typeof design[key]!=='string'||(key!=='fillerApproach'&&!design[key]))errors.push(`contentDesign.${key}`);for(const key of Object.keys(design))if(!contentKeys.includes(key))errors.push(`contentDesign.extra:${key}`);}if(typeof result.title!=='string')errors.push('title:not-string');else{const title=result.title.normalize('NFC'),len=Array.from(title).length,policy=state.projectV1.writingRules.titlePolicy;if(title!==result.title)errors.push('title:not-nfc');if(len<policy.minLength||len>policy.maxLength)errors.push(`title:length:${len}`);if(/[\r\n]/.test(title))errors.push('title:line-break');if(policy.terminalPunctuation==='prefer_omit'&&state.projectV1.writingRules.textPolicy.terminalPunctuationMarks.some(mark=>title.endsWith(mark)))warnings.push('title:terminal-punctuation');}const core=validateContentCore(state.projectV1,result);errors.push(...core.errors);warnings.push(...core.warnings);return{ok:errors.length===0,errors,warnings};}
+function validateAiResult(result){const errors=[],warnings=[];if(!state.projectV1)errors.push('project:missing');const stamp=state.projectV1?.aiState?.lastRequest;if(!stamp)errors.push('request:missing');if(!result||typeof result!=='object'||Array.isArray(result))return{ok:false,errors:['result:root'],warnings};const expectedKeys=['documentType','formatVersion','projectId','mazeRevision','requestId','contractHash','contentDesign','title','textBySegment','decorationTextById'];for(const key of expectedKeys)if(!(key in result))errors.push(`missing-field:${key}`);for(const key of Object.keys(result))if(!expectedKeys.includes(key))errors.push(`extra-field:${key}`);if(result.documentType!=='maze-ai-result')errors.push('documentType');if(result.formatVersion!==V1_FORMAT)errors.push('formatVersion');if(result.projectId!==state.projectV1?.projectId)errors.push('projectId');if(result.mazeRevision!==state.projectV1?.maze?.revision)errors.push('mazeRevision');if(result.requestId!==stamp?.requestId)errors.push('requestId');if(result.contractHash!==stamp?.contractHash)errors.push('contractHash');const contentKeys=['theme','writerPersona','mainRoutePlan','wrongRouteApproach','fillerApproach'],design=result.contentDesign;if(!design||typeof design!=='object'||Array.isArray(design))errors.push('contentDesign');else{for(const key of contentKeys)if(typeof design[key]!=='string'||(key!=='fillerApproach'&&!design[key]))errors.push(`contentDesign.${key}`);for(const key of Object.keys(design))if(!contentKeys.includes(key))errors.push(`contentDesign.extra:${key}`);}if(typeof result.title!=='string')errors.push('title:not-string');else{const title=result.title.normalize('NFC'),len=Array.from(title).length,policy=state.projectV1.writingRules.titlePolicy;if(title!==result.title)errors.push('title:not-nfc');if(len<policy.minLength||len>policy.maxLength)errors.push(`title:length:${len}`);if(/[\r\n]/.test(title))errors.push('title:line-break');if(title.includes('\t'))errors.push('title:tab');if(policy.terminalPunctuation==='prefer_omit'&&state.projectV1.writingRules.textPolicy.terminalPunctuationMarks.some(mark=>title.endsWith(mark)))warnings.push('title:terminal-punctuation');}const core=validateContentCore(state.projectV1,result);errors.push(...core.errors);warnings.push(...core.warnings);return{ok:errors.length===0,errors,warnings};}
 function integrateAiResult(result){const report=validateAiResult(result);state.aiReport=report;state.textReport=report;if(!report.ok)return false;const now=new Date().toISOString();state.projectV1.projectName=result.title.normalize('NFC');state.projectV1.content={title:state.projectV1.projectName,contentDesign:clone(result.contentDesign),textBySegment:Object.fromEntries(Object.entries(result.textBySegment).map(([id,text])=>[id,text.normalize('NFC')])),decorationTextById:Object.fromEntries(Object.entries(result.decorationTextById).map(([id,text])=>[id,text.normalize('NFC')])),source:{type:'ai',requestId:result.requestId,contractHash:result.contractHash,importedAt:now}};state.projectV1.aiState.lastResultImport={requestId:result.requestId,contractHash:result.contractHash,importedAt:now};state.projectV1.timestamps.updatedAt=now;return true;}
 function validateV1Project(project){const errors=[],warnings=[];try{if(project?.documentType!=='maze-project')errors.push('documentType');if(project?.formatVersion!==V1_FORMAT)errors.push('formatVersion');if(!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(project?.projectId||''))errors.push('projectId');if(typeof project?.projectName!=='string')errors.push('projectName');else{const n=Array.from(project.projectName.normalize('NFC')).length;if(n<2||n>40||/[\r\n\t]/.test(project.projectName))errors.push('projectName:length-or-control');}if(!project?.maze?.structure||!project?.maze?.layout||!project?.maze?.generation)errors.push('maze');if(!project?.creativeRequest||!project?.writingRules||!project?.presentation||!project?.aiState||!project?.attribution)errors.push('project-fields');else{const author=project.attribution?.author;if(typeof author!=='string'||Array.from(author.normalize('NFC')).length>80||/[\r\n\t]/.test(author))errors.push('author');const cr=project.creativeRequest;if(typeof cr.requestText!=='string'||Array.from(cr.requestText).length>4000||!Array.isArray(cr.contentRestrictions)||cr.contentRestrictions.length>30||cr.contentRestrictions.some(x=>typeof x!=='string'||Array.from(x).length>1000))errors.push('creativeRequest');}if(errors.length)return{ok:false,errors,warnings};const mazeReport=validateV1MazeStructureLayout(project);errors.push(...mazeReport.errors.map(x=>`maze:${x}`));if(project.content){if(!project.content.contentDesign||typeof project.content.title!=='string')errors.push('content');const core=validateContentCore(project,project.content);errors.push(...core.errors);warnings.push(...core.warnings);}}catch(error){errors.push(`exception:${error.message}`);}return{ok:errors.length===0,errors,warnings};}
 function normalizeLoadedProject(candidate){if(candidate?.documentType==='maze-project'){const report=validateV1Project(candidate);if(!report.ok)throw new Error(report.errors.join(','));return clone(candidate);}if(candidate?.schemaVersion==='0.5.0')return migrateLegacyProjectToV1(candidate);throw new Error('unsupported-format');}
@@ -913,7 +924,7 @@ const WRITING_PRESET_STORAGE_KEY='textMaze.writingPresets.v1';
 const WRITING_PRESET_FILE_FORMAT='1.0.0';
 const WRITING_PRESET_FILE_EXTENSION='.textmaze-writings';
 const SYSTEM_WRITING_PRESETS=Object.freeze({
-  blank:Object.freeze({name:'おまかせ（空欄）',description:'文章の希望と内容制限を指定せず、企画から統合GPTに任せます。',requestText:'',contentRestrictions:Object.freeze([])}),
+  blank:Object.freeze({name:'おまかせ（空欄）',description:'文章の希望と内容制限を指定せず、題材は後で相談するか、おまかせにできます。',requestText:'',contentRestrictions:Object.freeze([])}),
   warmFantasy:Object.freeze({name:'心温まるファンタジー',description:'明るい余韻のある幻想物語と、基本的な安全上の制限例です。',requestText:'心温まるファンタジー。小さな不思議をきっかけに主人公が誰かとの絆を深め、明るい余韻で終わる物語。',contentRestrictions:Object.freeze(['暴力的・残酷な表現を使わない','差別的な表現を使わない'])}),
   absurdRomcom:Object.freeze({name:'不条理なラブコメ',description:'会話中心の不条理な恋愛喜劇と、性的・差別的表現の制限例です。',requestText:'日常の常識が少しずつずれていく、不条理なラブコメ。会話のテンポを重視し、最後に小さなどんでん返しを入れる。',contentRestrictions:Object.freeze(['性的に露骨な表現を使わない','登場人物の属性を笑いの対象にしない'])}),
   quietMystery:Object.freeze({name:'静かな日常ミステリー',description:'身近な謎を扱う物語と、暴力・犯罪手口の制限例です。',requestText:'身近な場所で起きた小さな謎を解く、静かな日常ミステリー。犯罪ではなく、観察と会話で真相にたどり着く。',contentRestrictions:Object.freeze(['暴力事件や流血を中心にしない','犯罪手口を具体的に説明しない'])}),
@@ -968,7 +979,8 @@ const MAZE_PRESETS = Object.freeze({
   compactSquare:Object.freeze({name:'正方形・コンパクト',description:'21×21の正方形盤面。起動時の標準設定です。',...GENERATION_PRESET_DEFAULTS,width:21,height:21,mainTarget:205,branchCount:6,branchMin:16,branchMax:40}),
   standardSquare:Object.freeze({name:'正方形・標準',description:'24×24の正方形盤面。やや長い文章向けです。',...GENERATION_PRESET_DEFAULTS,width:24,height:24,mainTarget:260,branchCount:7,branchMin:18,branchMax:45}),
   compactPortrait:Object.freeze({name:'縦長 9:16・コンパクト',description:'16×28の縦長盤面。縦長画像向けのコンパクト設定です。',...GENERATION_PRESET_DEFAULTS,width:16,height:28,mainTarget:205,branchCount:6,branchMin:16,branchMax:40}),
-  standardPortrait:Object.freeze({name:'縦長 9:16・標準',description:'18×32の縦長盤面。縦長画像向けの標準設定です。',...GENERATION_PRESET_DEFAULTS,width:18,height:32,mainTarget:260,branchCount:7,branchMin:18,branchMax:45})
+  standardPortrait:Object.freeze({name:'縦長 9:16・標準',description:'18×32の縦長盤面。縦長画像向けの標準設定です。',...GENERATION_PRESET_DEFAULTS,width:18,height:32,mainTarget:260,branchCount:7,branchMin:18,branchMax:45}),
+  simplePortrait:Object.freeze({name:'簡易版',description:'13×17の小さな縦長盤面。日々の短い文章迷路向けです。',...GENERATION_PRESET_DEFAULTS,width:13,height:17,mainTarget:100,branchCount:3,branchMin:12,branchMax:36,fillerMax:24})
 });
 let userMazePresets={};
 let applyingMazePreset=false;
@@ -1857,7 +1869,7 @@ function legacyProjectStats(project) {
 
 function readConfig() {
   return {
-    
+
     targetDensity:Number(document.getElementById('targetDensity').value),
     irregularity:Number(document.getElementById('irregularity').value),
     qualityAttempts:Number(document.getElementById('qualityAttempts').value),
@@ -1943,7 +1955,7 @@ function updateUI() {
   for(const [id,region] of Object.entries(layout.blockedRegions||{})){const xs=region.cells.map(c=>c[0]),ys=region.cells.map(c=>c[1]),tr=document.createElement('tr');tr.innerHTML=`<td class="mono"><strong>${id}</strong></td><td>${t('regionBlocked')}</td><td class="mono">${region.cells.length}</td><td class="mono">[${Math.min(...xs)}, ${Math.min(...ys)}]–[${Math.max(...xs)}, ${Math.max(...ys)}]</td><td>未充填領域 ${id}</td>`;residualBody.appendChild(tr);}document.getElementById('residualSummary').textContent=t('residualSummary',{regions:stats.residualRegions,cells:stats.residual});
   fillRenderFormFromV1(v1);renderCanvas(v1);
   document.getElementById('downloadProjectBtn').disabled=!valid;document.getElementById('downloadTextMazeDataBtn').disabled=!valid;document.getElementById('downloadPngBtn').disabled=!valid;document.getElementById('printBtn').disabled=!valid;document.getElementById('downloadAiRequestBtn').disabled=!valid;document.getElementById('copyAiRequestBtn').disabled=!valid;document.getElementById('applyAiResultBtn').disabled=!valid;const stamp=v1.aiState.lastRequest;
-  const requestStatus=document.getElementById('aiRequestStatus');requestStatus.textContent=state.currentRequest?`${state.currentRequest.requestId} · ${state.currentRequest.contractHash}`:stamp?`${stamp.requestId} · この依頼に対応するGPT出力を貼り付けられます。`:'迷路生成後、依頼JSONを出力またはコピーしてください。';
+  const requestStatus=document.getElementById('aiRequestStatus');requestStatus.textContent=state.currentRequest?`${state.currentRequest.requestId} · ${state.currentRequest.contractHash}`:stamp?`${stamp.requestId} · この依頼に対応する結果JSONを貼り付けられます。`:'迷路生成後、依頼JSONを出力またはコピーしてください。';
   const textStatus=document.getElementById('textImportStatus');if(v1.content){const report=validateContentCore(v1,v1.content);textStatus.textContent=`${t('textReady')} · title: ${v1.content.title} · ${Object.keys(v1.content.textBySegment).length} segments · ${Object.keys(v1.content.decorationTextById||{}).length} decorations${report.warnings.length?` · ${report.warnings.length} 警告`:''}`;}else if(state.aiReport&&!state.aiReport.ok){textStatus.textContent=`不合格: ${formatTextErrors(state.aiReport.errors)}`;}else{textStatus.textContent='requestId、contractHash、区間ID、文字数、禁止文字をアプリ側で検証します。';}
 }
 function downloadJson(data,filename) {
@@ -2023,7 +2035,6 @@ function printMaze() {
 }
 
 
-const DEFAULT_AI_GPT_URL='https://chatgpt.com/g/g-6a62adddcccc81919f73ff015ed03fd5-wen-zhang-mi-lu-airaita-v1';
 const AUTHOR_STORAGE_KEY='textMaze.author';
 function makeNextSeed(){ return `maze-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,7)}`; }
 let currentGeneratedSeed='';
@@ -2045,9 +2056,6 @@ function projectIdFromSeed(seed){
 }
 function loadAuthorPreference(){try{const saved=localStorage.getItem(AUTHOR_STORAGE_KEY);if(saved!==null)document.getElementById('author').value=saved;}catch{}}
 function saveAuthorPreference(){try{localStorage.setItem(AUTHOR_STORAGE_KEY,document.getElementById('author').value);}catch{}}
-function loadGptUrlSettings(){let url=DEFAULT_AI_GPT_URL;try{url=localStorage.getItem('textMaze.aiGptUrl')||url;}catch{}document.getElementById('aiGptUrl').value=url;}
-function saveGptUrlSettings(){try{localStorage.setItem('textMaze.aiGptUrl',document.getElementById('aiGptUrl').value.trim());}catch{}}
-function openConfiguredGpt(){const raw=document.getElementById('aiGptUrl').value.trim();try{const url=new URL(raw);if(!['https:','http:'].includes(url.protocol))throw new Error('protocol');saveGptUrlSettings();window.open(url.href,'_blank','noopener,noreferrer');}catch{setMessage(t('invalidGptUrl'),'error');}}
 
 function safeFilename(s) { return String(s).replace(/[^A-Za-z0-9._-]+/g,'_').slice(0,100)||'maze'; }
 function syncProjectMetadataFromForm() {
@@ -2066,18 +2074,138 @@ async function copyText(text) {
   const ok=document.execCommand('copy'); ta.remove(); if(!ok) throw new Error('copy failed');
 }
 
+// BEGIN finished-layout quality
+const mazeQuality=(()=>{
+/* Finished-layout filter. The frozen maker engine remains the geometry authority. */
+'use strict';
+const VERSION = 'parallel-straights-v1';
+const THRESHOLD = 0.10; // Largest stripe area / board area; not a random rejection rate.
+const MAX_ATTEMPTS = 8;
+const MIN_LANES = 3;
+
+function longestStreak(row) {
+  let length = 0, best = 0, start = 0;
+  for (let i = 0; i < row.length; i++) {
+    length = row[i] ? length + 1 : 0;
+    if (length > best) { best = length; start = i - length + 1; }
+  }
+  return {length: best, start};
+}
+
+function measureDirection(rows, axisCells, direction) {
+  // Count open edges, not occupied cells: adjacent paths separated by a wall
+  // must not accidentally merge into one long corridor.
+  const minRunCells = Math.max(6, Math.ceil(axisCells * 0.35));
+  const minOverlapCells = Math.max(5, Math.ceil(axisCells * 0.30));
+  const mask = rows.map(row => new Uint8Array(row.length));
+  let longRunCount = 0, longestRunCells = 0;
+  for (let lane = 0; lane < rows.length; lane++) {
+    const row = rows[lane];
+    for (let pos = 0; pos < row.length;) {
+      if (!row[pos]) { pos++; continue; }
+      const start = pos;
+      while (pos < row.length && row[pos]) pos++;
+      const cells = pos - start + 1;
+      longestRunCells = Math.max(longestRunCells, cells);
+      if (cells < minRunCells) continue;
+      longRunCount++;
+      mask[lane].fill(1, start, pos);
+    }
+  }
+  let stripe = null, area = 0;
+  // Largest shared span of >= 3 consecutive parallel lanes, so one straight
+  // or scattered straights cannot reject a candidate. Includes every M/W/F edge.
+  for (let first = 0; first <= rows.length - MIN_LANES; first++) {
+    const shared = mask[first].slice();
+    for (let last = first + 1; last < rows.length; last++) {
+      for (let pos = 0; pos < shared.length; pos++) shared[pos] &= mask[last][pos];
+      const streak = longestStreak(shared);
+      if (streak.length + 1 < minOverlapCells) break;
+      const lanes = last - first + 1, span = streak.length + 1;
+      if (lanes < MIN_LANES || lanes * span <= area) continue;
+      area = lanes * span;
+      stripe = {direction, lanes, overlapCells: span,
+        x: direction === 'horizontal' ? streak.start : first,
+        y: direction === 'horizontal' ? first : streak.start,
+        width: direction === 'horizontal' ? span : lanes,
+        height: direction === 'horizontal' ? lanes : span};
+    }
+  }
+  return {minRunCells, minOverlapCells, longRunCount, longestRunCells, area, stripe};
+}
+
+function evaluateQuality(project, allowedEdges) {
+  const {gridWidth: width, gridHeight: height} = project.maze.generation.parameters;
+  const horizontal = Array.from({length: height}, () => new Uint8Array(width - 1));
+  const vertical = Array.from({length: width}, () => new Uint8Array(height - 1));
+  // Use the same open passages as the renderer, including M joins and W entries.
+  for (const key of allowedEdges) {
+    const [[ax, ay], [bx, by]] = key.split('|').map(cell => cell.split(',').map(Number));
+    if (ay === by) horizontal[ay][Math.min(ax, bx)] = 1;
+    else vertical[ax][Math.min(ay, by)] = 1;
+  }
+  const h = measureDirection(horizontal, width, 'horizontal');
+  const v = measureDirection(vertical, height, 'vertical');
+  const worst = h.area >= v.area ? h : v;
+  const score = worst.area / (width * height);
+  return {accepted: score < THRESHOLD, reasons: score < THRESHOLD ? [] : ['parallel-straights:dense'],
+    score, stripeArea: worst.area, boardArea: width * height,
+    stripe: worst.stripe, horizontal: h, vertical: v};
+}
+
+class QualityExhaustedError extends Error {
+  constructor(quality) {
+    super('quality:exhausted: no acceptable finished layout within ' + MAX_ATTEMPTS + ' attempts');
+    this.quality = quality;
+  }
+}
+
+function selectQualityCandidate(requestedSeed, generate, edgesFor) {
+  const quality = {version: VERSION, threshold: THRESHOLD, requestedSeed,
+    acceptedSeed: null, attemptCount: 0, maxAttempts: MAX_ATTEMPTS, attempts: []};
+  for (let index = 0; index < MAX_ATTEMPTS; index++) {
+    const seed = index === 0 ? requestedSeed : `${requestedSeed}|${VERSION}|${index}`;
+    // generate must finish F placement and validate the complete project first.
+    // Errors propagate; only a valid but monotonous layout is retried here.
+    const project = generate(seed);
+    const evaluation = evaluateQuality(project, edgesFor(project));
+    quality.attempts.push({seed, ...evaluation});
+    quality.attemptCount++;
+    if (evaluation.accepted) {
+      quality.acceptedSeed = seed;
+      return {project, quality};
+    }
+  }
+  throw new QualityExhaustedError(quality);
+}
+
+return {evaluateQuality, selectQualityCandidate, QualityExhaustedError, VERSION, THRESHOLD, MAX_ATTEMPTS};
+})();
+// END finished-layout quality
+
 async function handleGenerate() {
   const config=readConfig(),generatedProjectId=projectIdFromSeed(config.seed),brief={...readBrief(),projectId:generatedProjectId};
   const error=validateSettings(config,brief);if(error){setMessage(error,'error');return;}
-  setAutomaticPreviewSize(config.height,false);setMessage(t('generating'),'');document.getElementById('generateBtn').disabled=true;await new Promise(resolve=>setTimeout(resolve,20));
+  setMessage(t('generating'),'');document.getElementById('generateBtn').disabled=true;await new Promise(resolve=>setTimeout(resolve,20));
   try{
-    const revision=state.projectV1&&state.projectV1.projectId===brief.projectId?state.projectV1.maze.revision+1:1;
-    setV1Project(generateV1Project(config,brief,readCreativeRequest(),revision,'文章迷路（仮）'));
+    const creative=readCreativeRequest();
+    const {project,quality}=mazeQuality.selectQualityCandidate(config.seed,seed=>{
+      if(seed.length>300)throw new RangeError('seed:length');
+      const projectId=projectIdFromSeed(seed);
+      const revision=state.projectV1?.projectId===projectId?state.projectV1.maze.revision+1:1;
+      return generateV1Project({...config,seed},{...brief,projectId},creative,revision);
+    },allowedEdgesV1);
+    setV1Project(project);
     document.getElementById('projectId').value=state.projectV1.projectId;
     fillFormFromProject(state.projectV1);updateUI();
-    const generatedStats=v1ProjectStats(state.projectV1),actual=generatedStats.playUsage.toFixed(1),target=config.targetDensity.toFixed(0),text=generatedStats.textUsage.toFixed(1);setMessage(t('generatedAdjusted',{actual,target,text}),'success');
+    const generatedStats=v1ProjectStats(state.projectV1),actual=generatedStats.playUsage.toFixed(1),target=config.targetDensity.toFixed(0),text=generatedStats.textUsage.toFixed(1);
+    setMessage(t('generatedAdjusted',{actual,target,text})+' 品質判定で'+quality.attemptCount+'候補目を採用しました。','success');
   }
-  catch(err){console.error(err);setMessage(t('denseGenerationFailed'),'error');}
+  catch(err){
+    if(err instanceof mazeQuality.QualityExhaustedError)setMessage('8候補すべてで直線が密集しました。別のシードや設定を試してください。','error');
+    else if(err.message==='seed:length')setMessage('再試行後のシードが300文字を超えます。短いシードで試してください。','error');
+    else {console.error(err);setMessage(t('denseGenerationFailed'),'error');}
+  }
   finally{document.getElementById('generateBtn').disabled=false;}
 }
 
@@ -2096,7 +2224,7 @@ function fillFormFromProject(project=state.projectV1) {
 
 function formatTextErrors(errors) {
   if(!errors.length)return '';
-  const shown=errors.slice(0,4).join(' / ');
+  const shown=errors.slice(0,4).map(error=>error==='title:tab'?'タイトルにタブがあります':error).join(' / ');
   return errors.length>4?`${shown} / +${errors.length-4}`:shown;
 }
 
@@ -2118,12 +2246,11 @@ const TOOLTIP_BY_ID=Object.freeze({
   deleteWritingPresetBtn:'選択中の文章作成ユーザープリセットを削除します。システムプリセットは削除できません。',
   exportWritingPresetsBtn:'文章作成ユーザープリセット一式を .textmaze-writings ファイルへ保存します。',
   importWritingPresetsBtn:'保存済みの .textmaze-writings ファイルを読み込み、文章作成ユーザープリセットへ追加します。',
-  creativeRequestText:'GPTに依頼する題材、文体、登場人物、結末などを書きます。空欄でも生成依頼を作成できます。',
+  creativeRequestText:'文章生成スキルに依頼する題材、文体、登場人物、結末などを書きます。空欄でも生成依頼を作成できます。',
   restrictions:'避けたい内容を1行に1項目で指定します。迷路構造や文字数制約とは別の、作品内容上の制限です。',
-  downloadAiRequestBtn:'現在の迷路構造と必要文字数を、文章迷路AIライター向けの依頼JSONとして保存します。',
+  downloadAiRequestBtn:'現在の迷路構造と必要文字数を、文章生成スキル向けの依頼JSONとして保存します。',
   copyAiRequestBtn:'依頼JSONをクリップボードへコピーします。',
-  launchAiGptBtn:'設定された文章迷路AIライターのURLを新しいタブで開きます。',
-  aiResultPaste:'文章迷路AIライターが返したJSONを、そのまま貼り付けます。コードフェンス付きでも処理できます。',
+  aiResultPaste:'文章生成スキルが返したJSONを、そのまま貼り付けます。コードフェンス付きでも処理できます。',
   applyAiResultBtn:'requestId、構造版、区間ID、文字数、禁止文字などを検証してから文章を迷路へ反映します。',
   title:'作品として表示・保存するタイトルです。.textmazeとPNGのファイル名にも使われます。',
   author:'作品の作者名です。表示を有効にした場合は迷路下部に描画され、.textmazeとPNGのファイル名にも使われます。編集を確定して作者欄から移動したとき、次回起動用としてブラウザ内にも記憶します。',
@@ -2159,8 +2286,8 @@ const TOOLTIP_BY_ID=Object.freeze({
   downloadPngBtn:'現在の文章、デザイン、表示設定でPNG画像を書き出します。ファイル名は「タイトル(作者).png」です。',
   printBtn:'現在の表示モードを高解像度画像へ描画し、ブラウザの印刷ダイアログを開きます。',
   projectId:'プロジェクトJSONとAI依頼を識別する半角英数字のIDです。新規生成時は使用シードから自動設定され、プロジェクトJSONのファイル名にも使われます。',
-  importProjectBtn:'生成条件、デザイン、AI状態を含む v1プロジェクトJSONを読み込みます。',
-  downloadProjectBtn:'現在の作業状態を、後で完全に復元できる v1プロジェクトJSONとして保存します。',
+  importProjectBtn:'生成条件、デザイン、AI状態を含む プロジェクトJSONを読み込みます。',
+  downloadProjectBtn:'現在の作業状態を、後で完全に復元できる プロジェクトJSONとして保存します。',
   importTextMazeDataBtn:'作品交換用の .textmaze を読み込みます。デザインや生成条件は含まれないため、標準デザインが適用されます。',
   downloadTextMazeDataBtn:'迷路構造、出入口、タイトル、作者、文章だけを作品交換用 .textmaze として保存します。',
   gridWidth:'盤面の横方向のマス数です。',gridHeight:'盤面の縦方向のマス数です。',
@@ -2171,16 +2298,15 @@ const TOOLTIP_BY_ID=Object.freeze({
   fillerMin:'独立テキスト1区間として採用する最小文字数です。これ未満の残余はD領域または1文字漢字装飾になります。',
   fillerMax:'独立テキストを分割する際の、おおよその最大文字数です。領域形状により超える場合があります。',
   qualityAttempts:'異なる候補迷路を内部で試す回数です。増やすと条件に近い候補を得やすくなりますが、生成時間も増えます。',
-  aiGptUrl:'「文章迷路AIライターを起動」ボタンで開くURLです。このブラウザの保存領域に記録されます。',
   viewMode:'構造確認、文章表示、答え合わせ、印刷イメージ、区間ID表示を切り替えます。',
   zoom:'画面プレビューの1マスあたりの大きさです。PNGの基準寸法にも使われます。'
 });
 const TOOLTIP_BY_TEXT=Object.freeze({
   '1. 迷路の作成':'迷路の形状、文章量、シードを指定して、新しい迷路構造を作る工程です。',
-  '2. 迷路テキスト作成':'創作希望を入力し、外部の文章迷路AIライターへ渡す依頼JSONを作る工程です。',
+  '2. 迷路テキスト作成':'創作希望を入力し、文章生成スキルやエディターへ渡す依頼JSONを作る工程です。',
   '3. テキストの流し込み':'AIライターの出力を厳密に検証し、各区間へ文章を配置する工程です。',
   '4. デザイン・出力':'作品の見た目を調整し、PNGまたは印刷へ出力する工程です。',
-  '5. プロジェクト・設定':'作業状態の保存、作品交換用データ、迷路の詳細パラメータ、GPTリンクを管理します。',
+  '5. プロジェクト・設定':'作業状態の保存、作品交換用データ、迷路の詳細パラメータを管理します。',
   'プロジェクト':'プロジェクトJSONは、生成条件、デザイン、文章、AI依頼状態を含む作業保存形式です。',
   '文章迷路データ':'文章迷路データ（.textmaze）は、迷路の形と文章だけを他人へ渡すための作品交換形式です。',
   '迷路詳細設定':'迷路プリセットの内訳を直接調整します。変更するとプリセット選択はカスタムになります。',
@@ -2188,7 +2314,6 @@ const TOOLTIP_BY_TEXT=Object.freeze({
   'タイトル表示':'作品タイトルの描画方法を設定します。',
   '作者表示':'作者名の描画方法を設定します。',
   '出力設定':'PNG解像度、出入口の開放、画像・印刷出力を設定します。',
-  'GPTリンク設定':'外部の文章迷路AIライターを開くURLを設定します。',
   '正解文文字数':'スタートからゴールまで正しく進んだときに読むM区間の合計文字数です。',
   '誤答分岐数':'正解ルート途中から誤った方向へ伸びるW区間の本数です。',
   '誤答文合計':'すべてのW区間に必要な文字数の合計です。',
@@ -2242,15 +2367,15 @@ function init() {
   document.getElementById('zoom').addEventListener('input',event=>{document.getElementById('zoomValue').textContent=event.target.value;if(state.projectV1)renderCanvas(state.projectV1);});document.getElementById('viewMode').addEventListener('change',()=>{if(state.projectV1)renderCanvas(state.projectV1);});
   ['outerBgColor','outerBgTransparent','innerBgColor','innerBgTransparent','wallColor','textColor','titleColor','endpointColor','fontFamily','fontWeight','bodyFontSizePercent','titleFontSize','titleAlign','titleFontFamily','titleFontWeight','showTitle','authorColor','authorFontSize','authorAlign','authorFontFamily','authorFontWeight','showAuthor','openStartGoal','exportScale'].forEach(id=>{const el=document.getElementById(id);if(el){el.addEventListener('input',applyRenderFormToProject);el.addEventListener('change',applyRenderFormToProject);}});
   document.getElementById('title').addEventListener('input',()=>{if(state.projectV1){setProjectTitle(document.getElementById('title').value);renderCanvas(state.projectV1);}});const authorInput=document.getElementById('author');authorInput.addEventListener('input',()=>{if(state.projectV1){state.projectV1.attribution.author=authorInput.value;state.projectV1.timestamps.updatedAt=new Date().toISOString();renderCanvas(state.projectV1);}});authorInput.addEventListener('change',saveAuthorPreference);
-  document.getElementById('launchAiGptBtn').addEventListener('click',openConfiguredGpt);document.getElementById('aiGptUrl').addEventListener('change',saveGptUrlSettings);document.getElementById('downloadPngBtn').addEventListener('click',downloadPng);document.getElementById('printBtn').addEventListener('click',printMaze);
+  document.getElementById('downloadPngBtn').addEventListener('click',downloadPng);document.getElementById('printBtn').addEventListener('click',printMaze);
   document.getElementById('downloadAiRequestBtn').addEventListener('click',async()=>{try{const request=await ensureAiRequest();downloadJson(request,`${safeFilename(state.projectV1.projectId)}.maze-ai-request.json`);document.getElementById('viewMode').value='structure';updateUI();setMessage('依頼JSONを出力しました。','success');}catch(error){console.error(error);setMessage(`AI依頼を作成できません: ${error.message}`,'error');}});
   document.getElementById('copyAiRequestBtn').addEventListener('click',async()=>{try{const request=await ensureAiRequest();await copyText(JSON.stringify(request,null,2));document.getElementById('viewMode').value='structure';updateUI();setMessage(t('copied'),'success');}catch(error){console.error(error);setMessage(t('copyFailed'),'error');}});
-  document.getElementById('downloadProjectBtn').addEventListener('click',()=>{if(!state.projectV1||!syncProjectMetadataFromForm())return;const report=validateV1Project(state.projectV1);if(!report.ok){setMessage(`v1プロジェクト検証失敗: ${formatTextErrors(report.errors)}`,'error');return;}downloadJson(state.projectV1,`${safeFilename(state.projectV1.projectId)}.maze-project.json`);saveAuthorPreference();});
+  document.getElementById('downloadProjectBtn').addEventListener('click',()=>{if(!state.projectV1||!syncProjectMetadataFromForm())return;const report=validateV1Project(state.projectV1);if(!report.ok){setMessage(`プロジェクト検証失敗: ${formatTextErrors(report.errors)}`,'error');return;}downloadJson(state.projectV1,`${safeFilename(state.projectV1.projectId)}.maze-project.json`);saveAuthorPreference();});
   document.getElementById('importProjectBtn').addEventListener('click',()=>document.getElementById('projectFileInput').click());document.getElementById('projectFileInput').addEventListener('change',async event=>{const file=event.target.files[0];if(!file)return;try{const candidate=JSON.parse(stripJsonFence(await readFileText(file)));setV1Project(normalizeLoadedProject(candidate));fillFormFromProject(state.projectV1);if(state.projectV1.content)document.getElementById('viewMode').value='text';else document.getElementById('viewMode').value='structure';updateUI();setMessage(t('imported'),'success');}catch(error){console.error(error);setMessage(`${t('invalidImport')} ${error.message}`,'error');}finally{event.target.value='';}});
   document.getElementById('downloadTextMazeDataBtn').addEventListener('click',()=>{try{const data=createTextMazeData();downloadJson(data,textMazeDataFilename(data.title,data.author));saveAuthorPreference();setMessage(`文章迷路データを保存しました（${textMazeDataFilename(data.title,data.author)}）。`,'success');}catch(error){console.error(error);setMessage(`文章迷路データを保存できません: ${error.message}`,'error');}});
   document.getElementById('importTextMazeDataBtn').addEventListener('click',()=>document.getElementById('textMazeDataFileInput').click());document.getElementById('textMazeDataFileInput').addEventListener('change',async event=>{const file=event.target.files[0];if(!file)return;try{const candidate=JSON.parse(stripJsonFence(await readFileText(file))),legacyFormat=candidate?.formatVersion===TEXT_MAZE_DATA_LEGACY_FORMAT;setV1Project(textMazeDataToV1(candidate));fillFormFromProject(state.projectV1);document.getElementById('viewMode').value=state.projectV1.content?'text':'structure';updateUI();setMessage(legacyFormat?'旧draft.1文章迷路データをdraft.2へ変換して読み込みました。デザイン設定は初期値を使用しています。':'文章迷路データを読み込みました。デザイン設定は初期値を使用しています。','success');}catch(error){console.error(error);setMessage(`文章迷路データを読み込めません: ${error.message}`,'error');}finally{event.target.value='';}});
   document.getElementById('applyAiResultBtn').addEventListener('click',()=>{try{const raw=document.getElementById('aiResultPaste').value;if(!raw.trim()){setMessage('AI出力を貼り付けてください。','warn');return;}const ok=integrateAiResult(JSON.parse(stripJsonFence(raw)));if(ok){document.getElementById('aiResultPaste').value='';document.getElementById('title').value=state.projectV1.content.title;document.getElementById('viewMode').value='text';setMessage(state.aiReport.warnings.length?`${t('textImported')} (${state.aiReport.warnings.length} 警告)`:t('textImported'),'success');}else setMessage(`${t('invalidText')} ${formatTextErrors(state.aiReport.errors)}`,'error');updateUI();}catch(error){console.error(error);setMessage(`${t('invalidText')} ${error.message}`,'error');}});
-  initTooltips();applyMazePreset('compactSquare');applyWritingPreset('blank');applyDesignPreset('system:standard');loadAuthorPreference();loadGptUrlSettings();setCurrentSeed('');prepareNextSeed();updateUI();setMessage(t('initialMessage'));
+  initTooltips();applyMazePreset('compactSquare');applyWritingPreset('blank');applyDesignPreset('system:standard');loadAuthorPreference();setCurrentSeed('');prepareNextSeed();updateUI();setMessage(t('initialMessage'));
 }
 
 const LegacyImport=Object.freeze({

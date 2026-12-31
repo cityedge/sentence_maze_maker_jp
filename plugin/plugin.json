@@ -1,0 +1,30 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "author": {
+    "name": "cityedge"
+  },
+  "description": "簡易版13×17を含む7プリセットで文章迷路を生成。標準の対話制作と簡易版全自動を使い分け、文章生成・検証から問題画像のインライン表示と印刷用HTMLまで進める5スキルです。",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "capabilities": [
+          "skills"
+        ],
+        "category": "Other",
+        "composerIcon": "./assets/studio-icon.png",
+        "defaultPrompt": [
+          "文章迷路を構造から作り、アイデアを相談してPNGとHTMLまで仕上げたいです。",
+          "簡易版全自動で文章迷路を1題作ってください。",
+          "maze-ai-request.json をアップロードします。"
+        ],
+        "developerName": "cityedge",
+        "displayName": "文章迷路スタジオ",
+        "logo": "./assets/studio-icon.png",
+        "longDescription": "構造生成・アイデア相談・文章生成・描画に、簡易版全自動の入口を加えた5スキル。普通の起動は標準モードで既定21×21。明示的に簡易版全自動で起動すると、既定13×17・指定サイズ優先で確認待ちなしに完走します。正本から検証・画像出力までつなぎ、両モードでPNGのインライン表示を試みて印刷用HTMLを添えます。プロジェクト系リンクは要求時だけ。既存依頼JSONからの文章生成にも対応します。",
+        "shortDescription": "文章迷路を構造生成から相談・執筆・画像出力まで"
+      }
+    }
+  },
+  "name": "cityedge-sentence-maze-studio",
+  "version": "0.11.1"
+}

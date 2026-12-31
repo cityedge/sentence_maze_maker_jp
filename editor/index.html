@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>文章迷路エディター v0.1.0</title>
+<title>文章迷路エディター v2.0.0</title>
 <style>
 :root{
   color-scheme:light;
@@ -101,7 +101,7 @@ details:first-child{border-top:0}summary{cursor:pointer;padding:10px 14px;font-s
 </head>
 <body>
 <header>
-  <h1>文章迷路エディター v0.1.0</h1>
+  <h1>文章迷路エディター v2.0.0</h1>
   <div class="header-status">
     <span id="saveBadge" class="badge">保存可能</span>
     <span id="validationBadge" class="badge warn">依頼未読込</span>
@@ -118,7 +118,7 @@ details:first-child{border-top:0}summary{cursor:pointer;padding:10px 14px;font-s
           <h3>AI依頼JSON</h3>
           <div class="toolbar"><button id="openRequestBtn" class="primary">依頼JSONを開く</button><button id="togglePasteBtn">JSON貼り付け</button></div>
           <input id="requestFile" type="file" accept=".json,application/json,text/plain" class="hidden">
-          <div class="hint">文章迷路メーカーが出力した <code>maze-ai-request.json</code> を正本として読み込みます。</div>
+          <div class="hint">ブラウザ版または構造生成スキルが出力した <code>maze-ai-request.json</code> を正本として読み込みます。</div>
         </div>
         <div class="import-box">
           <h3>AI結果JSON（任意）</h3>
@@ -188,7 +188,7 @@ details:first-child{border-top:0}summary{cursor:pointer;padding:10px 14px;font-s
       </div>
     </section>
   </div>
-  <div class="footer-note">文章迷路エディター v0.1.0 · ローカルHTML · 外部通信なし</div>
+  <div class="footer-note">文章迷路エディター v2.0.0 · ローカルHTML · 外部通信なし</div>
 </main>
 
 <aside class="side-pane">
@@ -245,7 +245,7 @@ details:first-child{border-top:0}summary{cursor:pointer;padding:10px 14px;font-s
 </div>
 <script>
 'use strict';
-const APP_VERSION='0.1.0';
+const APP_VERSION='2.0.0';
 const FORMAT_VERSION='1.0.0-draft.2';
 const RESULT_KEYS=['documentType','formatVersion','projectId','mazeRevision','requestId','contractHash','contentDesign','title','textBySegment','decorationTextById'];
 const DESIGN_FIELDS=[
@@ -490,7 +490,7 @@ function validateCurrent(candidate=state.result){
   }
   const rules=q.contract.writingRules,textPolicy=rules.textPolicy,titlePolicy=rules.titlePolicy,marks=textPolicy.terminalPunctuationMarks||['。','！','？','!','?'];
   const title=r.title;
-  if(typeof title!=='string')add('error','タイトルが文字列ではありません','title');else{const norm=title.normalize('NFC'),len=Array.from(norm).length;if(norm!==title)add('error','タイトルがNFCではありません','title');if(len<titlePolicy.minLength||len>titlePolicy.maxLength)add('error',`タイトル文字数: ${len}/${titlePolicy.minLength}-${titlePolicy.maxLength}`,'title');if(/[\r\n]/.test(norm))add('error','タイトルに改行があります','title');if(titlePolicy.terminalPunctuation==='required'&&!endsWithAny(norm,marks))add('error','タイトル末尾に句読点が必要です','title');if(titlePolicy.terminalPunctuation==='forbidden'&&endsWithAny(norm,marks))add('error','タイトル末尾の句読点は禁止です','title');if(titlePolicy.terminalPunctuation==='prefer_omit'&&endsWithAny(norm,marks))add('warning','タイトル末尾の句読点は省くことを推奨します','title');}
+  if(typeof title!=='string')add('error','タイトルが文字列ではありません','title');else{const norm=title.normalize('NFC'),len=Array.from(norm).length;if(norm!==title)add('error','タイトルがNFCではありません','title');if(len<titlePolicy.minLength||len>titlePolicy.maxLength)add('error',`タイトル文字数: ${len}/${titlePolicy.minLength}-${titlePolicy.maxLength}`,'title');if(/[\r\n]/.test(norm))add('error','タイトルに改行があります','title');if(norm.includes('\t'))add('error','タイトルにタブがあります','title');if(titlePolicy.terminalPunctuation==='required'&&!endsWithAny(norm,marks))add('error','タイトル末尾に句読点が必要です','title');if(titlePolicy.terminalPunctuation==='forbidden'&&endsWithAny(norm,marks))add('error','タイトル末尾の句読点は禁止です','title');if(titlePolicy.terminalPunctuation==='prefer_omit'&&endsWithAny(norm,marks))add('warning','タイトル末尾の句読点は省くことを推奨します','title');}
   const expected=expectedInfo(),texts=r.textBySegment,decos=r.decorationTextById;
   if(!isRecord(texts))add('error','textBySegmentがオブジェクトではありません','textBySegment');
   else{
@@ -522,7 +522,7 @@ function sanitizePreviewText(value,fillChar,policy,report,target){let text=coerc
 function fitPreviewLength(text,required,fillChar,report,target){let chars=Array.from(text),removed=0,added=0;if(chars.length>required){removed=chars.length-required;chars=chars.slice(0,required);pushPreviewChange(report,'超過削除',target,`${target}: 末尾 ${removed}文字を派生出力から除外`,removed);}else if(chars.length<required){added=required-chars.length;chars.push(...Array(added).fill(fillChar));pushPreviewChange(report,'不足補完',target,`${target}: 末尾へ「${fillChar}」を ${added}文字追加`,added);}return chars.join('');}
 function enforcePreviewTerminal(text,policy,marks,fillChar,report,target){const chars=Array.from(text),mode=policy?.terminalPunctuation||'natural',has=endsWithAny(text,marks);if(!chars.length)return text;if(mode==='required'&&!has){chars[chars.length-1]=marks[0]||'。';pushPreviewChange(report,'文末修正',target,`${target}: 最終文字を必須句読点「${chars[chars.length-1]}」へ置換`);}else if(mode==='forbidden'&&has){chars[chars.length-1]=fillChar;pushPreviewChange(report,'文末修正',target,`${target}: 禁止された末尾句読点を「${fillChar}」へ置換`);}return chars.join('');}
 function fitPreviewDesign(value,min,max,fallback,fillChar,report,target){let text=coercePreviewString(value,report,target).normalize('NFC');if(!text&&fallback){text=fallback;pushPreviewChange(report,'作品設計補完',target,`${target}: 空欄のため既定文を使用`);}let chars=Array.from(text);if(chars.length>max){const removed=chars.length-max;chars=chars.slice(0,max);pushPreviewChange(report,'作品設計修正',target,`${target}: ${removed}文字を末尾から除外`,removed);}if(chars.length<min){const added=min-chars.length;chars.push(...Array(added).fill(fillChar));pushPreviewChange(report,'作品設計修正',target,`${target}: ${added}文字を補完`,added);}return chars.join('');}
-function fitPreviewTitle(value,fillChar,report){const rules=state.request.contract.writingRules,policy=rules.titlePolicy,marks=rules.textPolicy.terminalPunctuationMarks||['。','！','？','!','?'];let text=coercePreviewString(value,report,'title').normalize('NFC').replace(/[\r\n]/g,fillChar),chars=Array.from(text);if(chars.length>policy.maxLength){const removed=chars.length-policy.maxLength;chars=chars.slice(0,policy.maxLength);pushPreviewChange(report,'タイトル修正','title',`title: 末尾 ${removed}文字を除外`,removed);}if(chars.length<policy.minLength){const added=policy.minLength-chars.length;chars.push(...Array(added).fill(fillChar));pushPreviewChange(report,'タイトル修正','title',`title: 「${fillChar}」を ${added}文字追加`,added);}text=chars.join('');const has=endsWithAny(text,marks),mode=policy.terminalPunctuation;if(mode==='required'&&!has){chars=Array.from(text);chars[chars.length-1]=marks[0]||'。';text=chars.join('');pushPreviewChange(report,'タイトル修正','title','title: 最終文字を必須句読点へ置換');}else if(mode==='forbidden'&&has){chars=Array.from(text);chars[chars.length-1]=fillChar;text=chars.join('');pushPreviewChange(report,'タイトル修正','title',`title: 禁止された末尾句読点を「${fillChar}」へ置換`);}return text;}
+function fitPreviewTitle(value,fillChar,report){const rules=state.request.contract.writingRules,policy=rules.titlePolicy,marks=rules.textPolicy.terminalPunctuationMarks||['。','！','？','!','?'];let text=coercePreviewString(value,report,'title').normalize('NFC').replace(/[\r\n]/g,fillChar).replace(/\t/g,()=>{pushPreviewChange(report,'タイトル修正','title',`title: タブを仮埋め文字「${fillChar}」へ置換`);return fillChar;}),chars=Array.from(text);if(chars.length>policy.maxLength){const removed=chars.length-policy.maxLength;chars=chars.slice(0,policy.maxLength);pushPreviewChange(report,'タイトル修正','title',`title: 末尾 ${removed}文字を除外`,removed);}if(chars.length<policy.minLength){const added=policy.minLength-chars.length;chars.push(...Array(added).fill(fillChar));pushPreviewChange(report,'タイトル修正','title',`title: 「${fillChar}」を ${added}文字追加`,added);}text=chars.join('');const has=endsWithAny(text,marks),mode=policy.terminalPunctuation;if(mode==='required'&&!has){chars=Array.from(text);chars[chars.length-1]=marks[0]||'。';text=chars.join('');pushPreviewChange(report,'タイトル修正','title','title: 最終文字を必須句読点へ置換');}else if(mode==='forbidden'&&has){chars=Array.from(text);chars[chars.length-1]=fillChar;text=chars.join('');pushPreviewChange(report,'タイトル修正','title',`title: 禁止された末尾句読点を「${fillChar}」へ置換`);}return text;}
 function createPreviewResult(){if(!state.request||!state.result)throw new Error('先にAI依頼JSONを開いてください。');const fillInfo=readPreviewFillChar();if(!fillInfo.ok)throw new Error(fillInfo.message);const fillChar=fillInfo.value,q=state.request,r=state.result,report={fillChar,counts:{},details:[],validation:null},rules=q.contract.writingRules,policy=rules.textPolicy,marks=policy.terminalPunctuationMarks||['。','！','？','!','?'],expected=expectedInfo();const designFallback={theme:q.contract.creativeRequest.requestText.trim()||'人間の作者による手動作成',writerPersona:'人間の作者による手動編集',mainRoutePlan:'正解ルート本文を手動作成',wrongRouteApproach:'各分岐から正解とは異なる文章を手動作成',fillerApproach:'作品世界に沿った独立テキストを手動作成'};const sourceDesign=isRecord(r.contentDesign)?r.contentDesign:{};const contentDesign={};for(const [key,,min,max] of DESIGN_FIELDS)contentDesign[key]=fitPreviewDesign(sourceDesign[key],min,max,designFallback[key],fillChar,report,`contentDesign.${key}`);const textBySegment={};for(const [id,required] of Object.entries(expected.textLengths)){let value=isRecord(r.textBySegment)?r.textBySegment[id]:'';if(!isRecord(r.textBySegment)||!(id in r.textBySegment))pushPreviewChange(report,'不足区間追加',id,`${id}: 不足区間を作成`);let text=sanitizePreviewText(value,fillChar,policy,report,id);text=fitPreviewLength(text,required,fillChar,report,id);if(id.startsWith('W'))text=enforcePreviewTerminal(text,rules.endingPolicy.wrong,marks,fillChar,report,id);if(id.startsWith('F'))text=enforcePreviewTerminal(text,rules.endingPolicy.filler,marks,fillChar,report,id);textBySegment[id]=text;}if(q.contract.slots.main.length){const last=q.contract.slots.main.at(-1).id;textBySegment[last]=enforcePreviewTerminal(textBySegment[last],rules.endingPolicy.main,marks,fillChar,report,'mainRoute');}
 const decorationTextById={};for(const id of expected.decoIds){const source=isRecord(r.decorationTextById)?r.decorationTextById[id]:undefined,norm=typeof source==='string'?source.normalize('NFC'):'';if(Array.from(norm).length===1&&isSingleKanji(norm)&&!/[\s\u3000]/u.test(norm)&&!hasEmoji(norm))decorationTextById[id]=norm;else{decorationTextById[id]='仮';pushPreviewChange(report,'装飾置換',id,`${id}: 不正または未入力の装飾を漢字「仮」へ置換`);}}
 const extraTop=isRecord(r)?Object.keys(r).filter(k=>!RESULT_KEYS.includes(k)):[],extraDesign=isRecord(r.contentDesign)?Object.keys(r.contentDesign).filter(k=>!DESIGN_FIELDS.some(x=>x[0]===k)):[],extraText=isRecord(r.textBySegment)?Object.keys(r.textBySegment).filter(k=>!expected.textIds.includes(k)):[],extraDeco=isRecord(r.decorationTextById)?Object.keys(r.decorationTextById).filter(k=>!expected.decoIds.includes(k)):[];for(const [label,items] of [['トップレベル',extraTop],['contentDesign',extraDesign],['文章区間',extraText],['装飾ID',extraDeco]])if(items.length)pushPreviewChange(report,'余分データ除外',label,`${label}: ${items.join('、')} を派生出力から除外`,items.length);
